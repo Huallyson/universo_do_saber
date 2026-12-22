@@ -187,10 +187,9 @@
       </div>
       <div class="space-y-1.5">
         <div class="text-xs font-semibold text-slate-300">Quem vai estudar?</div>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-3 gap-2">
           <button data-age="crianca" onclick="pickAge('crianca')" class="age-btn px-3 py-2.5 rounded-xl border border-slate-700 bg-space-800 text-xs font-semibold text-slate-100 transition">🧒 Criança</button>
           <button data-age="adolescente" onclick="pickAge('adolescente')" class="age-btn px-3 py-2.5 rounded-xl border border-slate-700 bg-space-800 text-xs font-semibold text-slate-100 transition">🧑 Adolescente</button>
-          <button data-age="adulto" onclick="pickAge('adulto')" class="age-btn px-3 py-2.5 rounded-xl border border-slate-700 bg-space-800 text-xs font-semibold text-slate-100 transition">👩 Adulto</button>
           <button data-age="universitario" onclick="pickAge('universitario')" class="age-btn px-3 py-2.5 rounded-xl border border-slate-700 bg-space-800 text-xs font-semibold text-slate-100 transition">🎓 Universitário</button>
         </div>
       </div>
@@ -214,10 +213,6 @@
       <!-- Banner Principal -->
       <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900/90 via-space-900 to-sky-900/80 border border-indigo-400/30 p-6 sm:p-10 shadow-2xl">
         <div class="relative z-10 max-w-3xl space-y-4">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold">
-            <i data-lucide="rocket" class="w-3.5 h-3.5"></i>
-            Projeto de Abner Wesley · Escola Esperança da Manhã (2º Ano B)
-          </div>
           <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight" data-i18n="hero_slogan">
             O conhecimento não tem limites.
           </h1>
@@ -619,7 +614,7 @@
       <p id="modal-description" class="text-sm text-slate-300 leading-relaxed"></p>
 
       <div>
-        <div class="text-xs font-semibold uppercase tracking-wider text-indigo-300 mb-2.5">Tópicos previstos</div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-indigo-300 mb-2.5">Toque em um tópico para aprender</div>
         <ul id="modal-topics" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></ul>
       </div>
 
@@ -630,12 +625,6 @@
       <div id="modal-challenge-box" class="hidden p-4 rounded-2xl bg-space-950 border border-amber-400/30 space-y-3"></div>
     </div>
   </div>
-
-  <!-- Rodapé -->
-  <footer class="border-t border-slate-800/80 py-5 px-4 text-center text-xs text-slate-400">
-    <p>Protótipo educativo baseado na apresentação de <strong class="text-slate-200">Abner Wesley</strong> (2º ano B · Escola Esperança da Manhã).</p>
-    <p class="mt-1 text-indigo-300 font-medium">“Primeiro imaginamos, depois confiamos, aprendemos e melhoramos. O conhecimento não tem limites.”</p>
-  </footer>
 
   <!-- Lógica JavaScript -->
   <script>
@@ -1043,7 +1032,7 @@
     }
     function initLogin() {
       const sv = store('get');
-      pickAge(sv && sv.age ? sv.age : 'crianca');
+      pickAge(sv && sv.age ? (sv.age === 'adulto' ? 'universitario' : sv.age) : 'crianca');
       if (sv) document.getElementById('login-name').value = sv.name;
     }
     function enter(guest) {
@@ -1323,5 +1312,373 @@
       lucide.createIcons();
     });
   </script>
+<style>
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+body{background-color:#070B19;isolation:isolate}
+.lang-row{display:flex;gap:6px;justify-content:center}
+.lang-row button{padding:6px 12px;border-radius:99px;border:1px solid #475569;font-size:12px;font-weight:700}
+.lang-row button:hover{background:#4F46E5}
+.spark{position:fixed;width:7px;height:7px;border-radius:2px;pointer-events:none;z-index:80}
+#view-inicio h1{background:linear-gradient(90deg,#fff,#7dd3fc,#c4b5fd,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:-300% 0}}
+#memory-grid button[data-matched=true]{animation:win .6s}
+@keyframes win{50%{transform:rotateY(180deg) scale(1.12)}}
+@media(max-width:640px){#view-explorar .lg\:col-span-2>.orbit-ring{scale:.78}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.spark{display:none}}
+</style>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+(()=>{
+/* Tradução: português|inglês|espanhol */
+const T=`Como podemos te chamar?|What should we call you?|¿Cómo te llamamos?
+Seu nome ou apelido|Your name or nickname|Tu nombre o apodo
+Quem vai estudar?|Who is going to study?|¿Quién va a estudiar?
+🧒 Criança|🧒 Child|🧒 Niño
+🧑 Adolescente|🧑 Teen|🧑 Adolescente
+👩 Adulto|👩 Adult|👩 Adulto
+🎓 Universitário|🎓 College student|🎓 Universitario
+Entrar e começar|Sign in and start|Entrar y empezar
+Entrar como visitante|Enter as guest|Entrar como invitado
+Digite seu nome ou apelido.|Type your name or nickname.|Escribe tu nombre o apodo.
+Uma escola no celular|A school in your pocket|Una escuela en el celular
+Explorar Matérias|Explore subjects|Explorar materias
+Viajar no Espaço 3D|Travel through 3D space|Viajar por el espacio 3D
+Missões de hoje (+30 XP cada)|Today’s missions (+30 XP each)|Misiones de hoy (+30 XP cada una)
+Acertar um desafio rápido em Matérias|Solve a quick challenge in Subjects|Acierta un reto rápido en Materias
+Terminar o Quiz Mundial|Finish the World Quiz|Termina el Quiz Mundial
+Explorar 3 astros no Explorar 3D|Explore 3 bodies in 3D Explore|Explora 3 astros en Explorar 3D
+Pontos (XP)|Points (XP)|Puntos (XP)
+Medalhas|Medals|Medallas
+Certificados|Certificates|Certificados
+Nível|Level|Nivel
+Recursos Principais|Main features|Funciones principales
+Aulas Curtas|Short lessons|Clases cortas
+Tutor com IA|AI tutor|Tutor con IA
+Exploração 3D|3D exploration|Exploración 3D
+Desafio Mundial|World Challenge|Desafío Mundial
+Matérias do Universo do Saber|Universo do Saber subjects|Materias de Universo do Saber
+Astronomia|Astronomy|Astronomía
+Matemática|Math|Matemáticas
+História|History|Historia
+Geografia|Geography|Geografía
+Ciências|Science|Ciencias
+Biologia|Biology|Biología
+Português|Portuguese|Portugués
+Idiomas|Languages|Idiomas
+Tecnologia|Technology|Tecnología
+Teologia|Theology|Teología
+Planetas, estrelas e galáxias|Planets, stars and galaxies|Planetas, estrellas y galaxias
+Números, contas e lógica|Numbers, sums and logic|Números, cuentas y lógica
+Povos, invenções e acontecimentos|Peoples, inventions and events|Pueblos, inventos y sucesos
+Países, mapas e oceanos|Countries, maps and oceans|Países, mapas y océanos
+Água, ar, energia e experiências|Water, air, energy and experiments|Agua, aire, energía y experimentos
+Animais, corpo humano e natureza|Animals, human body and nature|Animales, cuerpo humano y naturaleza
+Leitura, escrita e palavras|Reading, writing and words|Lectura, escritura y palabras
+Línguas de diferentes países|Languages from many countries|Lenguas de distintos países
+Inovação, lógica e futuro digital|Innovation, logic and digital future|Innovación, lógica y futuro digital
+Valores, fé e cidadania|Values, faith and citizenship|Valores, fe y ciudadanía
+⚡ Inclui desafio rápido|⚡ Includes quick challenge|⚡ Incluye reto rápido
+Ver tópicos|See topics|Ver temas
+Toque em um tópico para aprender|Tap a topic to learn|Toca un tema para aprender
+Linha do tempo interativa|Interactive timeline|Línea de tiempo interactiva
+Toque em uma data para viajar no tempo.|Tap a date to travel in time.|Toca una fecha para viajar en el tiempo.
+Explorar 3D — Sistema Solar|3D Explore: Solar System|Explorar 3D: Sistema Solar
+Pausar Órbitas|Pause orbits|Pausar órbitas
+Retomar Órbitas|Resume orbits|Reanudar órbitas
+Focar no Sol|Focus on the Sun|Enfocar el Sol
+Clique em um planeta ou no Sol|Click a planet or the Sun|Haz clic en un planeta o el Sol
+Sol|Sun|Sol
+Mercúrio|Mercury|Mercurio
+Vênus|Venus|Venus
+Terra|Earth|Tierra
+Marte|Mars|Marte
+Júpiter|Jupiter|Júpiter
+Estrela|Star|Estrella
+Planeta Rochoso|Rocky planet|Planeta rocoso
+Gigante Gasoso|Gas giant|Gigante gaseoso
+Galáxias|Galaxies|Galaxias
+Cometas|Comets|Cometas
+Buracos Negros|Black holes|Agujeros negros
+O Sol é a estrela central do nosso Sistema Solar. É ele quem fornece luz e calor para a Terra.|The Sun is the star at the center of our Solar System. It gives Earth light and heat.|El Sol es la estrella central de nuestro Sistema Solar. Da luz y calor a la Tierra.
+É o planeta mais próximo do Sol e também o menor do Sistema Solar.|The closest planet to the Sun and the smallest in the Solar System.|El planeta más cercano al Sol y el más pequeño del Sistema Solar.
+É o planeta mais quente do Sistema Solar por causa da sua atmosfera muito densa.|The hottest planet, because of its very thick atmosphere.|El planeta más caliente, por su atmósfera muy densa.
+Nosso lar! Possui água líquida, atmosfera respirável e grande diversidade de vida.|Our home! It has liquid water, breathable air and a huge variety of life.|¡Nuestro hogar! Tiene agua líquida, aire respirable y gran diversidad de vida.
+Conhecido como o Planeta Vermelho devido ao óxido de ferro em seu solo.|Called the Red Planet because of iron oxide in its soil.|Llamado el Planeta Rojo por el óxido de hierro de su suelo.
+É o maior planeta do Sistema Solar — mais de 1.300 Terras caberiam dentro dele.|The largest planet: more than 1,300 Earths would fit inside.|El planeta más grande: cabrían más de 1.300 Tierras.
+Jogos & Desafio Mundial do Conhecimento|Games & World Knowledge Challenge|Juegos y Desafío Mundial del Conocimiento
+Caça-palavras|Word search|Sopa de letras
+Labirintos|Mazes|Laberintos
+Quebra-cabeça|Jigsaw|Rompecabezas
+Em breve|Coming soon|Próximamente
+Jogo da Memória|Memory game|Juego de memoria
+Jogo da Memória Espacial|Space memory game|Memoria espacial
+Jogar abaixo ↓|Play below ↓|Jugar abajo ↓
+Reiniciar|Restart|Reiniciar
+Jogadas:|Moves:|Jugadas:
+Pares encontrados:|Pairs found:|Parejas:
+Quiz Mundial|World Quiz|Quiz Mundial
+Começar quiz|Start quiz|Empezar quiz
+Jogar de novo|Play again|Jugar otra vez
+Mundial|World|Mundial
+Nacional|National|Nacional
+Turma/Amigos|Class/Friends|Clase/Amigos
+Você|You|Tú
+Seu progresso|Your progress|Tu progreso
+Tutor Inteligente — Universo do Saber|Smart Tutor: Universo do Saber|Tutor inteligente: Universo do Saber
+Protótipo · respostas simuladas|Prototype: simulated answers|Prototipo: respuestas simuladas
+Digite sua dúvida aqui...|Type your question here...|Escribe tu duda aquí...
+Enviar|Send|Enviar
+🔊 Ouvir pronúncia|🔊 Hear pronunciation|🔊 Oír pronunciación
+Acesso Internacional & Culturas do Mundo|International access & world cultures|Acceso internacional y culturas del mundo`;
+const M=new Map(T.split('\n').map(l=>{const [p,...r]=l.split('|');return [p,r]}));
+const col=()=>({en:0,es:1})[window.curLang];
+function tr(v){const i=col(),k=v.trim().replace(/\s+/g,' ');return i!==undefined&&M.has(k)?v.replace(v.trim(),()=>M.get(k)[i]):v}
+function text(n){if(n.parentElement.closest('script,style,[data-i18n]'))return;if(n.nodeValue!==n._set)n._pt=n.nodeValue;const v=tr(n._pt);n._set=v;if(n.nodeValue!==v)n.nodeValue=v}
+function walk(r){if(r.nodeType===3)return text(r);const w=document.createTreeWalker(r,4);let n;while(n=w.nextNode())text(n)}
+function all(){walk(document.body);document.querySelectorAll('[placeholder]').forEach(e=>{e._ph??=e.placeholder;e.placeholder=tr(e._ph)})}
+new MutationObserver(ms=>ms.forEach(m=>m.type==='characterData'?text(m.target):m.addedNodes.forEach(walk))).observe(document.body,{subtree:true,childList:true,characterData:true});
+const base=window.changeLanguage;
+window.changeLanguage=(l,s)=>{base(l,s);document.documentElement.lang=l;document.getElementById('language-selector').value=l;all();try{localStorage.setItem('uds-lang',l)}catch(e){}};
+const row=document.createElement('div');row.className='lang-row';
+[['pt','PT'],['en','EN'],['es','ES']].forEach(([l,n])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>changeLanguage(l,true);row.append(b)});
+document.querySelector('#login-screen > div').prepend(row);
+addEventListener('DOMContentLoaded',()=>setTimeout(()=>{let l;try{l=localStorage.getItem('uds-lang')}catch(e){}if(l)changeLanguage(l,true);else all()}));
+
+/* Efeitos */
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function burst(x,y,n){if(calm)return;for(let i=0;i<n;i++){const p=document.createElement('i');p.className='spark';p.style.cssText=`left:${x}px;top:${y}px;background:hsl(${Math.random()*360} 90% 65%)`;document.body.append(p);const a=Math.random()*6.28,d=30+Math.random()*n*2;p.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+40}px) rotate(400deg)`,opacity:0}],{duration:900,easing:'ease-out'}).onfinish=()=>p.remove()}}
+addEventListener('click',e=>{if(e.target.closest('button'))burst(e.clientX,e.clientY,8)});
+const xp=window.addXP;window.addXP=(a,r)=>{xp(a,r);burst(innerWidth/2,innerHeight/3,90)};
+const c=document.getElementById('fx'),g=c.getContext('2d');let S=[],m={x:0,y:0},shot;
+function size(){c.width=innerWidth;c.height=innerHeight;S=Array.from({length:140},()=>({x:Math.random()*c.width,y:Math.random()*c.height,z:Math.random()+.2}))}
+addEventListener('resize',size);addEventListener('pointermove',e=>m={x:e.clientX/innerWidth-.5,y:e.clientY/innerHeight-.5});size();
+(function draw(t=0){g.clearRect(0,0,c.width,c.height);for(const s of S){g.globalAlpha=.4+.5*Math.abs(Math.sin(t/900+s.x));g.fillStyle='#cfe3ff';g.fillRect(s.x-m.x*30*s.z,s.y-m.y*30*s.z,s.z*2,s.z*2)}
+if(!shot&&Math.random()<.004)shot={x:Math.random()*c.width,y:0,l:1};
+if(shot){g.globalAlpha=shot.l;g.strokeStyle='#fff';g.beginPath();g.moveTo(shot.x,shot.y);g.lineTo(shot.x-70,shot.y-35);g.stroke();shot.x+=9;shot.y+=4.5;if((shot.l-=.015)<=0)shot=null}
+if(!calm)requestAnimationFrame(draw)})();
+})();
+</script>
+<script>
+/* Mini-aulas: uma por tópico, na ordem de cada matéria */
+(()=>{
+const L={
+astronomia:`O Sol é uma estrela. Oito planetas giram ao redor dele; a Terra é o terceiro.
+Planetas não têm luz própria. A Terra tem 1 lua, Marte tem 2 e Júpiter tem dezenas. Mercúrio e Vênus não têm nenhuma.
+Estrelas são esferas de gás muito quente que produzem luz. Galáxias reúnem bilhões delas; a nossa é a Via Láctea.
+Cometas são feitos de gelo e poeira e ganham cauda perto do Sol. Num buraco negro, a gravidade é tão forte que nem a luz escapa.
+Desafio: abra Explorar 3D e descubra qual é o maior planeta.`,
+matematica:`Somar é juntar (5 + 3 = 8). Subtrair é tirar (8 − 3 = 5). Multiplicar é somar grupos iguais (3 × 4 = 12). Dividir é repartir (12 ÷ 4 = 3).
+Triângulo tem 3 lados e quadrado tem 4 lados iguais. Medimos comprimento em metros: 1 m = 100 cm.
+Uma fração é parte de um todo. Se uma pizza tem 8 fatias e você come 2, comeu 2/8, que é o mesmo que 1/4.
+Que número vem depois de 2, 4, 6, 8? É o 10, pois a sequência soma 2 a cada passo.`,
+historia:`Os egípcios viviam às margens do rio Nilo. A Grande Pirâmide de Gizé foi o túmulo do faraó Quéops.
+Atenas, na Grécia, é conhecida pelo início da democracia. Roma construiu estradas, aquedutos e um grande império.
+A roda, a escrita, a prensa, a lâmpada e a internet mudaram a forma de viver e aprender.
+O Brasil foi um Império de 1822 a 1889. O Império Russo terminou em 1917.
+Uma linha do tempo organiza os fatos do mais antigo ao mais recente. Experimente a que está na tela Matérias.`,
+geografia:`Há várias formas de contar os continentes; uma comum lista América, Europa, África, Ásia, Oceania e Antártida. O maior oceano é o Pacífico.
+Brasil: Brasília. Argentina: Buenos Aires. Peru: Lima. Bolívia: Sucre é a capital oficial e La Paz é a sede do governo.
+O Everest é a montanha mais alta acima do nível do mar. O Amazonas é o rio com maior volume de água.
+Cada bandeira conta algo sobre seu país. A do Brasil tem verde, amarelo, azul e branco.
+Num mapa, o norte costuma ficar em cima. A legenda explica os símbolos e a escala mostra as distâncias.`,
+ciencias:`A água pode ser líquida, sólida (gelo) ou gasosa (vapor). O ar ocupa espaço. A energia faz as coisas acontecerem.
+A luz viaja muito mais rápido que o som: por isso vemos o relâmpago antes de ouvir o trovão.
+Com um adulto: coloque gelo num copo e observe gotas se formarem por fora. É o vapor do ar virando água.
+Vulcões liberam magma, que na superfície se chama lava. Clima é o padrão do tempo ao longo de muitos anos.`,
+biologia:`Plantas produzem o próprio alimento com luz, água e gás carbônico. Animais precisam se alimentar de outros seres vivos.
+A célula é a unidade básica da vida. Bactérias têm uma só célula; algumas causam doenças e muitas são úteis.
+O coração bombeia o sangue, os pulmões trocam gases e o cérebro coordena o corpo.
+Numa cadeia alimentar, a energia passa de um ser a outro: capim, gafanhoto, sapo, cobra.`,
+portugues:`Leia o texto todo, pergunte qual é a ideia principal e procure no texto as pistas da resposta.
+Uma boa redação tem começo (o assunto), meio (as explicações) e fim (a conclusão).
+Substantivo dá nome (escola), adjetivo dá qualidade (bonita) e verbo indica ação ou estado (estudar).
+Sinônimos têm sentidos parecidos (alegre e feliz). Antônimos são opostos (alto e baixo).`,
+idiomas:`Hello = olá. Good morning = bom dia. Thank you = obrigado. Please = por favor.
+"Obrigado" em espanhol é gracias, em coreano é 감사합니다 (gamsahamnida) e em russo é спасибо (spasibo).
+Ouça, repita em voz alta e compare. Um pouco todos os dias ajuda muito.
+Cada língua tem expressões próprias. Em inglês, "piece of cake" quer dizer que algo é muito fácil.`,
+tecnologia:`Um aplicativo recebe o que você faz, como um toque, processa e mostra o resultado na tela.
+Um algoritmo é uma sequência de passos, como uma receita. Programar é escrever esses passos para o computador.
+A IA pode explicar e sugerir exercícios, mas também erra. Confira as respostas e pense por conta própria.
+Não passe senhas nem dados pessoais a desconhecidos. Se algo causar medo ou desconforto, conte a um adulto de confiança.`,
+teologia:`Na fé cristã, Deus é o Criador, e o amor a Deus e ao próximo é o centro dos ensinamentos.
+A parábola do Bom Samaritano (Lucas 10) ensina a ajudar quem precisa, mesmo sendo diferente de nós.
+Igrejas diferentes têm costumes diferentes. Podemos ouvir e discordar com respeito.
+Ser bom cidadão é falar a verdade, cuidar do que é de todos e tratar as pessoas com justiça.`};
+/* Vídeos escolhidos por um adulto. Formato: 'Nome do tópico': 'link do vídeo'.
+   Sem link, o botão abre uma busca no YouTube. */
+const VIDEOS={};
+const videoUrl=(s,t)=>VIDEOS[t]||'https://www.youtube.com/results?search_query='+encodeURIComponent(`aula ${s.name} ${t} para ${{crianca:'crianças',adolescente:'adolescentes',adulto:'adultos',universitario:'universitários'}[selAge]}`);
+const open0=window.openSubjectModal;
+window.openSubjectModal=id=>{open0(id);const ul=document.getElementById('modal-topics'),s=subjects.find(x=>x.id===id),a=L[id].split('\n');
+ul.className='space-y-2';
+ul.innerHTML=s.topics.map((t,i)=>`<li><details class="bg-space-950/70 border border-slate-800 rounded-xl px-3 py-2"><summary class="cursor-pointer text-sm font-semibold text-slate-100">${t}</summary><p class="mt-2 text-sm text-slate-300 leading-relaxed">${a[i]}</p><a href="${videoUrl(s,t)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-2 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold">▶ Ver vídeo</a></details></li>`).join('')};
+})();
+</script>
+<style>
+#tutor-fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:45;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#a855f7,#4f46e5);box-shadow:0 0 24px rgba(139,92,246,.7);animation:float 3s ease-in-out infinite}
+#tutor-fab[hidden]{display:none}
+#toast-container{bottom:94px}
+@keyframes float{50%{transform:translateY(-8px)}}
+</style>
+<button id="tutor-fab" type="button" aria-label="Tutor IA" title="Tutor IA" onclick="switchView('tutor')"><i data-lucide="bot" class="w-8 h-8"></i></button>
+<script>
+(()=>{const v=document.getElementById('view-tutor'),b=document.getElementById('tutor-fab');
+new MutationObserver(()=>b.hidden=!v.classList.contains('hidden')).observe(v,{attributes:true,attributeFilter:['class']})})();
+</script>
+<style>
+/* Criança: grande, colorido e redondo */
+body[data-age=crianca]{background-color:#1e1b6b;font-family:ui-rounded,"Comic Sans MS","Chalkboard SE",Inter,sans-serif}
+html:has(body[data-age=crianca]){font-size:18px}
+[data-age=crianca] #subjects-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+[data-age=crianca] #subjects-grid>button{align-items:center;text-align:center;border-radius:32px;border:4px solid #facc15}
+[data-age=crianca] #subjects-grid>button:nth-child(3n+2){border-color:#f472b6}
+[data-age=crianca] #subjects-grid>button:nth-child(3n){border-color:#34d399}
+[data-age=crianca] #subjects-grid>button div:first-child>div{width:4.5rem;height:4.5rem;margin-inline:auto}
+[data-age=crianca] #subjects-grid svg{transform:scale(1.5)}
+[data-age=crianca] main button{border-radius:999px}
+[data-age=crianca] #subjects-grid>button{border-radius:32px}
+/* Adolescente: neon, estilo de jogo */
+body[data-age=adolescente]{background-color:#0b0620}
+[data-age=adolescente] #subjects-grid>button{border:1px solid #d946ef;box-shadow:0 0 16px rgba(217,70,239,.35);border-radius:6px 24px}
+[data-age=adolescente] #subjects-grid>button:hover{transform:translateY(-4px) rotate(-1deg)}
+/* Adulto: sóbrio, em lista, sem efeitos */
+body[data-age=adulto]{background:#111827}
+[data-age=adulto] #subjects-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.5rem}
+[data-age=adulto] #subjects-grid>button{flex-direction:row;align-items:center;border-radius:8px;padding:.9rem}
+[data-age=adulto] #subjects-grid>button>div:first-child{display:flex;gap:.8rem;align-items:center}
+[data-age=adulto] #subjects-grid>button>div:first-child>div{margin:0;flex:none}
+[data-age=adulto] #subjects-grid>button>div:last-child{margin:0}
+[data-age=adulto] #subjects-grid span{display:none}
+/* Universitário: compacto, estilo painel de estudos */
+body[data-age=universitario]{background:#04131a}
+html:has(body[data-age=universitario]){font-size:15px}
+[data-age=universitario] #subjects-grid{display:block;columns:2 260px;column-gap:1.5rem}
+[data-age=universitario] #subjects-grid>button{width:100%;break-inside:avoid;background:none;border-width:0 0 1px;border-radius:0;padding:.7rem 0}
+[data-age=universitario] #subjects-grid>button>div:first-child>div,[data-age=universitario] #subjects-grid>button>div:last-child{display:none}
+[data-age=adulto] #fx,[data-age=universitario] #fx{display:none}
+[data-age=adulto] #view-inicio h1,[data-age=universitario] #view-inicio h1{animation:none;color:#fff;background:none}
+</style>
+<script>
+(()=>{const enter0=window.enter;window.enter=g=>{enter0(g);if(document.getElementById('login-screen').classList.contains('hidden'))document.body.dataset.age=selAge}})();
+</script>
+<style>
+#bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#bg i{position:absolute;font-style:normal;opacity:.22;animation:float 9s ease-in-out infinite}
+#bg i.p{border-radius:50%;opacity:.45;box-shadow:inset -18px -18px 40px rgba(0,0,0,.7)}
+</style>
+<div id="bg" aria-hidden="true"></div>
+<script>
+(()=>{
+const bg=document.getElementById('bg');
+const add=(cls,css,txt='')=>{const e=document.createElement('i');e.className=cls;e.style.cssText=css;e.textContent=txt;bg.append(e)};
+function paint(age){bg.innerHTML='';
+if(age==='adulto')[[4,12,170,'#f59e0b,#7c2d12'],[78,8,110,'#38bdf8,#1e3a8a'],[88,62,200,'#fcd34d,#92400e'],[12,74,90,'#fb7185,#7f1d1d'],[48,86,60,'#d6d3d1,#57534e']].forEach(([x,y,d,c],k)=>add('p',`left:${x}%;top:${y}%;width:${d}px;height:${d}px;background:linear-gradient(135deg,${c});animation-delay:-${k*2}s`));
+if(age==='universitario')['∇·E = ρ/ε₀','ΔS ≥ 0','Ψ(x,t)','∫f(x)dx','DNA → RNA','F = m·a','E = mc²','H₂O','V = R·i','F = G·m₁m₂/r²','C₆H₁₂O₆','pH = −log[H⁺]','λ = h/p','PV = nRT'].forEach((t,k)=>add('',`left:${(k*37)%90+3}%;top:${(k*23)%88+4}%;font-size:${20}px;color:#67e8f9;animation-delay:-${k}s`,t))}
+/* formato: matéria|pergunta|certa|erradas... */
+const Q={
+crianca:`Matemática|Quanto é 2 + 3?|5|4|6
+Ciências|De que cor é o céu num dia sem nuvens?|Azul|Verde|Roxo
+Biologia|Qual animal faz “miau”?|Gato|Vaca|Pato
+Biologia|Quantas patas tem um cachorro?|4|2|6
+Astronomia|Em que planeta nós moramos?|Terra|Marte|Júpiter
+Matemática|Que número vem depois do 9?|10|8|11
+Português|Com que letra começa “bola”?|B|P|D`,
+adolescente:`Matemática|Quanto é 15% de 200?|30|15|35|20
+Ciências|Qual é a fórmula da água?|H₂O|CO₂|O₂|NaCl
+Biologia|Qual organela produz energia na célula?|Mitocôndria|Ribossomo|Núcleo|Vacúolo
+Matemática|Se 3x + 5 = 20, quanto vale x?|5|3|15|8
+Geografia|Qual é a capital da Austrália?|Camberra|Sydney|Melbourne|Perth
+Astronomia|Qual planeta tem os anéis mais visíveis?|Saturno|Marte|Vênus|Mercúrio
+Ciências|Qual é a unidade de força no SI?|Newton|Joule|Watt|Volt`,
+adulto:`Matemática|R$ 1.000 a juros simples de 2% ao mês rendem quanto em 6 meses?|R$ 120|R$ 12|R$ 126|R$ 200
+Biologia|Qual é o maior órgão do corpo humano?|Pele|Fígado|Pulmão|Intestino
+História|Em que ano começou a Revolução Francesa?|1789|1822|1492|1917
+Ciências|Qual gás é o mais abundante na atmosfera?|Nitrogênio|Oxigênio|Gás carbônico|Argônio
+Geografia|Qual é a capital do Canadá?|Ottawa|Toronto|Montreal|Vancouver
+Tecnologia|O que é phishing?|Golpe para roubar dados|Tipo de antivírus|Rede sem fio|Cópia de segurança
+Matemática|O IPCA é usado no Brasil para medir o quê?|Inflação|Desemprego|Câmbio|Produção industrial`,
+universitario:`Matemática|Qual é a derivada de x³?|3x²|x²|3x|x⁴/4
+Matemática|Qual é a integral de 2x?|x² + C|2 + C|2x² + C|x + C
+Física|Se a distância entre dois corpos dobra, a atração gravitacional fica…|4 vezes menor|2 vezes menor|2 vezes maior|igual
+Eletricidade|Com 12 V e 4 Ω, qual é a corrente?|3 A|48 A|8 A|0,33 A
+Química|Uma solução de pH 3, comparada a uma de pH 5, tem quantas vezes mais íons H⁺?|100|2|20|1000
+Biologia|No DNA, a adenina se pareia com qual base?|Timina|Guanina|Citosina|Uracila
+Física|Qual força acelera 5 kg a 2 m/s²?|10 N|2,5 N|7 N|20 N`};
+const D={
+crianca:[['Quantos sóis há no nosso Sistema Solar?',['1','5','10'],'1'],['Quanto é 2 + 2?',['3','4','5'],'4']],
+adolescente:[['Qual planeta é o mais próximo do Sol?',['Vênus','Mercúrio','Marte','Terra'],'Mercúrio'],['Qual é a raiz quadrada de 144?',['11','12','13','14'],'12']],
+adulto:[['A luz do Sol leva cerca de quanto tempo para chegar à Terra?',['8 segundos','8 minutos','8 horas','8 dias'],'8 minutos'],['Um produto de R$ 80 com 25% de desconto custa quanto?',['R$ 55','R$ 60','R$ 65','R$ 20'],'R$ 60']],
+universitario:[['O que mede um ano-luz?',['Tempo','Distância','Brilho','Velocidade'],'Distância'],['Quanto é log₂ 64?',['5','6','8','32'],'6']]};
+function level(age){
+quizBank.length=0;
+Q[age].split('\n').forEach(l=>{const [m,q,c,...w]=l.split('|'),o=[c,...w].sort(()=>Math.random()-.5);quizBank.push([m,q,o,o.indexOf(c)])});
+['astronomia','matematica'].forEach((id,k)=>{const [q,o,a]=D[age][k];Object.assign(subjects.find(s=>s.id===id).challenge,{id:`${id}-${age}`,question:q,options:o,answer:a,feedback:'Correto! A resposta é '+a+'.'})})}
+const enter1=window.enter;window.enter=g=>{enter1(g);if(document.getElementById('login-screen').classList.contains('hidden')){level(selAge);paint(selAge)}};
+})();
+</script>
+<style>
+body[data-age=universitario]{font-family:Georgia,"Times New Roman",serif}
+[data-age=universitario] #tutor-fab{animation:none;box-shadow:none;background:#155e75}
+[data-age=universitario] #view-inicio .rounded-3xl{background:#082f3a;border-radius:8px}
+[data-age=universitario] .spark,[data-age=universitario] #bg i{animation:none}
+[data-age=universitario] .spark{display:none}
+</style>
+<script>
+(()=>{
+/* Uma linha por matéria: adulto|universitário */
+const A={
+astronomia:`Os planetas descrevem órbitas elípticas, com periélio (ponto mais próximo do Sol) e afélio (mais distante).|A nucleossíntese estelar funde núcleos leves em elementos mais pesados; o equilíbrio hidrostático compensa o colapso gravitacional.`,
+matematica:`A porcentagem expressa uma razão centesimal; nos juros compostos, o montante cresce exponencialmente.|A derivada quantifica a taxa de variação instantânea; o Teorema Fundamental do Cálculo a relaciona à integral.`,
+historia:`A historiografia confronta fontes primárias e secundárias para evitar anacronismos.|A análise historiográfica considera a longa duração, as mentalidades e as disputas de narrativa.`,
+geografia:`A globalização intensifica fluxos de capital, mercadorias e informações, redefinindo o território.|A geopolítica examina a territorialidade, a hegemonia e as assimetrias do sistema internacional.`,
+ciencias:`A termodinâmica mostra que a energia se conserva, embora parte se dissipe como calor.|A entropia de um sistema isolado não diminui; o eletromagnetismo é sintetizado pelas equações de Maxwell.`,
+biologia:`A homeostase mantém estáveis a temperatura e a glicemia do organismo.|A expressão gênica envolve transcrição do DNA em RNA mensageiro e tradução nos ribossomos.`,
+portugues:`Coesão articula as partes do texto; coerência garante a lógica das ideias.|A análise do discurso investiga intertextualidade, pressupostos e condições de enunciação.`,
+idiomas:`Cognatos facilitam a leitura, mas os falsos cognatos exigem atenção.|A proficiência envolve competência sociolinguística, pragmática e consciência fonológica.`,
+tecnologia:`A criptografia protege dados; a autenticação em dois fatores reduz invasões.|A complexidade assintótica, expressa em notação O, avalia a escalabilidade de algoritmos.`,
+teologia:`A ética cristã destaca a alteridade: reconhecer a dignidade do próximo.|A hermenêutica e a exegese estudam a interpretação dos textos bíblicos em seu contexto.`};
+const open1=window.openSubjectModal;
+window.openSubjectModal=id=>{open1(id);document.getElementById('adv')?.remove();
+const i={adulto:0,universitario:1}[document.body.dataset.age];if(i===undefined)return;
+const p=document.createElement('p');p.id='adv';p.className='text-sm text-slate-100 leading-relaxed border-l-4 border-sky-400 pl-3';p.textContent=A[id].split('|')[i];
+document.getElementById('modal-description').after(p)};
+})();
+</script>
+<style>
+#login-screen{background:radial-gradient(circle at 12% 18%,#f59e0b 0 38px,transparent 40px),radial-gradient(circle at 88% 82%,#38bdf8 0 70px,transparent 72px),radial-gradient(circle at 85% 12%,#a855f7 0 22px,transparent 24px),radial-gradient(circle at 50% 50%,#312e81,#070B19 70%)}
+#login-screen>div{position:relative;margin:auto;border:2px solid transparent;background:linear-gradient(#0f172af2,#0f172af2) padding-box,conic-gradient(from var(--a),#38bdf8,#a855f7,#f59e0b,#38bdf8) border-box;animation:ring 6s linear infinite,pop .7s cubic-bezier(.2,1.6,.4,1)}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes ring{to{--a:360deg}}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.orb{position:relative;width:110px;height:110px;margin:auto;display:flex;align-items:center;justify-content:center;border:1px dashed #7dd3fc66;border-radius:50%}
+.orb>b{position:absolute;inset:0;animation:orbit-spin 6s linear infinite;font-size:20px}
+#login-screen .age-btn{font-size:12px;padding:12px 4px;transition:transform .2s}
+#login-screen .age-btn:hover{transform:translateY(-4px) scale(1.04)}
+#login-screen .age-btn.bg-indigo-600{box-shadow:0 0 18px #818cf8;transform:scale(1.06)}
+#login-hi{text-align:center;font-weight:700;color:#fde68a;min-height:1.5em}
+</style>
+<script>
+(()=>{
+const box=document.querySelector('#login-screen > div'),logo=box.querySelector('.w-16'),o=document.createElement('div');
+o.className='orb';logo.before(o);o.append(logo);o.insertAdjacentHTML('beforeend','<b aria-hidden="true">🚀</b>');
+const input=document.getElementById('login-name'),hi=document.createElement('p');hi.id='login-hi';input.after(hi);
+const msg={crianca:'Vamos brincar de aprender? 🌈',adolescente:'Pronto para subir de nível? 🎮',universitario:'Bons estudos e boas descobertas.'};
+const show=()=>{const n=input.value.trim();hi.textContent=(n?`Olá, ${n}! `:'')+msg[selAge]};
+input.addEventListener('input',show);
+input.addEventListener('keydown',e=>{if(e.key==='Enter')enter(false)});
+const pick0=window.pickAge;window.pickAge=a=>{pick0(a);show()};
+addEventListener('DOMContentLoaded',()=>setTimeout(show));
+})();
+</script>
+<style>
+@media(max-width:480px){
+#login-screen>div{padding:1.25rem}
+#login-screen .age-btn{font-size:11px;line-height:1.6;padding:10px 2px;overflow-wrap:anywhere}
+#view-jogos .rank-tab{padding-inline:8px}
+main{padding-bottom:100px!important}
+#toast-container{left:12px;right:12px}
+}
+</style>
 </body>
 </html>
