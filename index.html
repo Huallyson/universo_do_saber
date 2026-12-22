@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>Universo do Saber — Uma escola no celular</title>
+  <meta name="claude:search" content="Protótipo interativo de um aplicativo educativo chamado Universo do Saber, uma escola no celular. Tem matérias, sistema solar interativo, jogo da memória, quiz mundial, ranking, tutor simulado e troca de idiomas. Visual escuro espacial, parecido com apps de estudo gamificados." />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Ícones Lucide -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            space: {
+              950: '#070B19',
+              900: '#0F172A',
+              800: '#1E293B',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { padding-top: env(safe-area-inset-top,0px); padding-bottom: env(safe-area-inset-bottom,0px); }
+    .no-scrollbar { scrollbar-width: none; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #070B19;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.18), transparent 35%),
+        radial-gradient(circle at 85% 15%, rgba(14, 165, 233, 0.15), transparent 30%),
+        radial-gradient(circle at 50% 85%, rgba(168, 85, 247, 0.12), transparent 40%);
+      background-attachment: fixed;
+    }
+
+    /* Estrelas sutis no fundo */
+    .stars-bg {
+      background-image:
+        radial-gradient(1.5px 1.5px at 20px 30px, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1px 1px at 90px 140px, rgba(255,255,255,0.4), transparent),
+        radial-gradient(1.5px 1.5px at 160px 60px, rgba(165,180,252,0.5), transparent),
+        radial-gradient(1px 1px at 250px 180px, rgba(255,255,255,0.35), transparent),
+        radial-gradient(2px 2px at 340px 90px, rgba(125,211,252,0.45), transparent);
+      background-size: 400px 250px;
+    }
+
+    /* Animações do Sistema Solar */
+    @keyframes orbit-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 28px rgba(251, 191, 36, 0.7), 0 0 60px rgba(245, 158, 11, 0.35); }
+      50% { box-shadow: 0 0 40px rgba(251, 191, 36, 0.9), 0 0 80px rgba(245, 158, 11, 0.5); }
+    }
+    .sun-glow {
+      animation: pulse-glow 3.5s ease-in-out infinite;
+    }
+    .orbit-ring {
+      animation-name: orbit-spin;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+    .orbit-paused {
+      animation-play-state: paused !important;
+    }
+    .planet-btn {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .planet-btn:hover {
+      transform: scale(1.25);
+      box-shadow: 0 0 18px rgba(255,255,255,0.65);
+    }
+
+    /* Scrollbar personalizada */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0F172A; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4F46E5; }
+
+    /* Transição suave entre abas */
+    .view-section {
+      animation: fadeIn 0.28s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Carta do Jogo da Memória */
+    .memory-card {
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .memory-card:active { transform: scale(0.95); }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen stars-bg flex flex-col">
+
+  <!-- Barra Superior (Header) -->
+  <header class="sticky top-0 z-40 bg-space-900/85 backdrop-blur-md border-b border-indigo-500/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo -->
+      <button onclick="switchView('inicio')" class="flex items-center gap-3 text-left group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-sky-500 to-purple-500 flex items-center justify-center shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition">
+          <i data-lucide="orbit" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <div class="font-extrabold text-lg leading-tight tracking-tight text-white">Universo do Saber</div>
+          <div class="text-xs text-sky-300 font-medium" data-i18n="subtitle">Uma escola no celular</div>
+        </div>
+      </button>
+
+      <!-- Status do Usuário + Seletor de Idiomas -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="hidden md:flex items-center gap-2 bg-space-800/90 border border-slate-700/80 rounded-full px-3 py-1.5 text-xs font-semibold">
+          <span class="flex items-center gap-1 text-amber-300"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> <span id="top-xp">0</span> XP</span>
+          <span class="text-slate-600">|</span>
+          <span class="flex items-center gap-1 text-indigo-300"><i data-lucide="trending-up" class="w-3.5 h-3.5"></i> Nível <span id="top-level">1</span></span>
+          <span class="text-slate-600">|</span>
+          <span class="flex items-center gap-1 text-emerald-300"><i data-lucide="medal" class="w-3.5 h-3.5"></i> <span id="top-medals">0</span></span>
+          <span class="text-slate-600">|</span>
+          <span class="flex items-center gap-1 text-sky-300"><i data-lucide="award" class="w-3.5 h-3.5"></i> <span id="top-certs">0</span></span>
+        </div>
+
+        <button onclick="logout()" title="Sair" class="flex items-center gap-1.5 bg-space-800 border border-slate-700 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-100 hover:bg-space-700 transition"><span id="user-label">👤</span><i data-lucide="log-out" class="w-3.5 h-3.5 text-slate-400"></i></button>
+        <!-- Seletor de Idiomas (simulação mundial) -->
+        <div class="relative flex items-center">
+          <i data-lucide="globe" class="w-4 h-4 text-sky-300 absolute left-3 pointer-events-none"></i>
+          <select id="language-selector" onchange="changeLanguage(this.value)"
+            class="appearance-none bg-space-800 hover:bg-space-700 border border-indigo-400/30 text-slate-100 text-xs sm:text-sm font-medium rounded-xl pl-9 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer transition">
+            <option value="pt">Português (BR)</option>
+            <option value="en">English (US)</option>
+            <option value="ko">한국어 (KR)</option>
+            <option value="ru">Русский (RU)</option>
+            <option value="es">Español (ES)</option>
+            <option value="fr">Français (FR)</option>
+            <option value="ja">日本語 (JP)</option>
+            <option value="ar">العربية (SA)</option>
+          </select>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-2.5 pointer-events-none"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de Navegação Principal -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <button data-nav="inicio" onclick="switchView('inicio')" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-indigo-600 text-white shadow-md shadow-indigo-600/30">
+        <i data-lucide="home" class="w-4 h-4"></i> <span data-i18n="nav_home">Início</span>
+      </button>
+      <button data-nav="materias" onclick="switchView('materias')" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:bg-space-800 hover:text-white">
+        <i data-lucide="book-open" class="w-4 h-4"></i> <span data-i18n="nav_subjects">Matérias</span>
+      </button>
+      <button data-nav="explorar" onclick="switchView('explorar')" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:bg-space-800 hover:text-white">
+        <i data-lucide="rocket" class="w-4 h-4"></i> <span data-i18n="nav_explore">Explorar 3D</span>
+      </button>
+      <button data-nav="jogos" onclick="switchView('jogos')" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:bg-space-800 hover:text-white">
+        <i data-lucide="gamepad-2" class="w-4 h-4"></i> <span data-i18n="nav_games">Jogos & Ranking</span>
+      </button>
+      <button data-nav="tutor" onclick="switchView('tutor')" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:bg-space-800 hover:text-white">
+        <i data-lucide="bot" class="w-4 h-4"></i> <span data-i18n="nav_tutor">Tutor IA</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Tela de Login -->
+  <div id="login-screen" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-space-950 stars-bg overflow-y-auto">
+    <div class="w-full max-w-md bg-space-900/95 border border-indigo-400/30 rounded-3xl p-7 shadow-2xl space-y-5">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 via-sky-500 to-purple-500 flex items-center justify-center shadow-lg shadow-indigo-500/30"><i data-lucide="orbit" class="w-9 h-9 text-white"></i></div>
+        <h1 class="text-2xl font-extrabold text-white">Universo do Saber</h1>
+        <p class="text-sm text-sky-300">Uma escola no celular</p>
+      </div>
+      <div class="space-y-1.5">
+        <label for="login-name" class="text-xs font-semibold text-slate-300">Como podemos te chamar?</label>
+        <input id="login-name" maxlength="20" placeholder="Seu nome ou apelido" class="w-full bg-space-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-xs font-semibold text-slate-300">Quem vai estudar?</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button data-age="crianca" onclick="pickAge('crianca')" class="age-btn px-3 py-2.5 rounded-xl border border-slate-700 bg-space-800 text-xs font-semibold text-slate-100 transition">🧒 Criança</button>
+          <button data-age="adolescente" onclick="pickAge('adolescente')" class="age-btn px-3 py-2.5 rounded-xl border border-slate-700 bg-space-800 text-xs font-semibold text-slate-100 transition">🧑 Adolescente</button>
+          <button data-age="adulto" onclick="pickAge('adulto')" class="age-btn px-3 py-2.5 rounded-xl border border-slate-700 bg-space-800 text-xs font-semibold text-slate-100 transition">👩 Adulto</button>
+          <button data-age="universitario" onclick="pickAge('universitario')" class="age-btn px-3 py-2.5 rounded-xl border border-slate-700 bg-space-800 text-xs font-semibold text-slate-100 transition">🎓 Universitário</button>
+        </div>
+      </div>
+      <p id="login-err" class="text-xs text-rose-300 min-h-4"></p>
+      <div class="space-y-2">
+        <button onclick="enter(false)" class="w-full px-5 py-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-sm transition">Entrar e começar</button>
+        <button onclick="enter(true)" class="w-full px-5 py-3 rounded-xl bg-space-800 hover:bg-space-700 border border-slate-700 text-slate-200 font-semibold text-sm transition">Entrar como visitante</button>
+      </div>
+      <p class="text-[11px] text-slate-500 text-center leading-relaxed">Protótipo seguro para todas as idades: sem senha e sem e-mail. Só o apelido e o progresso ficam salvos neste aparelho.</p>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação (substitui alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== 1. INÍCIO (DASHBOARD) ==================== -->
+    <section id="view-inicio" class="view-section space-y-6">
+      <!-- Banner Principal -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900/90 via-space-900 to-sky-900/80 border border-indigo-400/30 p-6 sm:p-10 shadow-2xl">
+        <div class="relative z-10 max-w-3xl space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold">
+            <i data-lucide="rocket" class="w-3.5 h-3.5"></i>
+            Projeto de Abner Wesley · Escola Esperança da Manhã (2º Ano B)
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight" data-i18n="hero_slogan">
+            O conhecimento não tem limites.
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl" data-i18n="hero_desc">
+            Uma escola no celular feita para crianças, adolescentes, adultos e estudantes universitários. Aprenda com aulas curtas, tutor com IA, exploração em 3D e desafios mundiais para formar bons estudantes e bons cidadãos.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button onclick="switchView('materias')" class="px-5 py-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-sm flex items-center gap-2 shadow-lg shadow-indigo-500/30 transition">
+              <i data-lucide="compass" class="w-4 h-4"></i> Explorar Matérias
+            </button>
+            <button onclick="switchView('explorar')" class="px-5 py-3 rounded-xl bg-space-800 hover:bg-space-700 border border-sky-400/40 text-sky-200 font-semibold text-sm flex items-center gap-2 transition">
+              <i data-lucide="orbit" class="w-4 h-4"></i> Viajar no Espaço 3D
+            </button>
+          </div>
+        </div>
+        <!-- Elemento decorativo -->
+        <div class="hidden lg:flex absolute -right-8 -bottom-10 w-64 h-64 rounded-full bg-gradient-to-tr from-sky-500/20 to-indigo-500/30 border border-indigo-300/20 items-center justify-center pointer-events-none">
+          <div class="w-44 h-44 rounded-full border border-sky-300/25 flex items-center justify-center">
+            <i data-lucide="globe-2" class="w-24 h-24 text-sky-300/40"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-space-900/80 border border-amber-400/30 rounded-2xl p-5 space-y-2.5">
+        <h2 class="text-lg font-bold text-white flex items-center gap-2"><i data-lucide="target" class="w-5 h-5 text-amber-400"></i> Missões de hoje (+30 XP cada)</h2>
+        <p id="greeting" class="text-xs text-slate-400"></p>
+        <ul id="missions" class="space-y-1.5"></ul>
+      </div>
+
+      <!-- Estatísticas de Progresso -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-space-900/80 border border-slate-800 rounded-2xl p-5 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300">
+            <i data-lucide="sparkles" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="text-2xl font-extrabold text-white" id="dash-xp">0</div>
+            <div class="text-xs text-slate-400 font-medium">Pontos (XP)</div>
+          </div>
+        </div>
+        <div class="bg-space-900/80 border border-slate-800 rounded-2xl p-5 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300">
+            <i data-lucide="medal" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="text-2xl font-extrabold text-white" id="dash-medals">0</div>
+            <div class="text-xs text-slate-400 font-medium">Medalhas</div>
+          </div>
+        </div>
+        <div class="bg-space-900/80 border border-slate-800 rounded-2xl p-5 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-300">
+            <i data-lucide="trending-up" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="text-2xl font-extrabold text-white">Nível <span id="dash-level">1</span></div>
+            <div id="dash-title" class="text-xs text-slate-400 font-medium">Explorador Iniciante</div>
+            <div class="mt-1.5 h-1.5 w-28 rounded-full bg-slate-700"><div id="xp-bar" class="h-full rounded-full bg-indigo-400 transition-all" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="bg-space-900/80 border border-slate-800 rounded-2xl p-5 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300">
+            <i data-lucide="award" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="text-2xl font-extrabold text-white" id="dash-certs">0</div>
+            <div class="text-xs text-slate-400 font-medium">Certificados</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Acessos Rápidos -->
+      <div>
+        <h2 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <i data-lucide="zap" class="w-5 h-5 text-amber-400"></i> Recursos Principais
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <button onclick="switchView('materias')" class="text-left bg-space-900/80 hover:bg-space-800/90 border border-slate-800 hover:border-indigo-500/50 rounded-2xl p-5 transition group">
+            <div class="w-11 h-11 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center mb-4 group-hover:scale-110 transition">
+              <i data-lucide="play-circle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-bold text-white text-base">Aulas Curtas</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Explicações claras e divertidas em 10 matérias para todas as idades.</p>
+          </button>
+
+          <button onclick="switchView('tutor')" class="text-left bg-space-900/80 hover:bg-space-800/90 border border-slate-800 hover:border-purple-500/50 rounded-2xl p-5 transition group">
+            <div class="w-11 h-11 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center mb-4 group-hover:scale-110 transition">
+              <i data-lucide="bot" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-bold text-white text-base">Tutor com IA</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Tire dúvidas na hora sobre matemática, astronomia, história e muito mais.</p>
+          </button>
+
+          <button onclick="switchView('explorar')" class="text-left bg-space-900/80 hover:bg-space-800/90 border border-slate-800 hover:border-sky-500/50 rounded-2xl p-5 transition group">
+            <div class="w-11 h-11 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center mb-4 group-hover:scale-110 transition">
+              <i data-lucide="orbit" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-bold text-white text-base">Exploração 3D</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Gire planetas, compare tamanhos e viaje por estrelas, galáxias e cometas.</p>
+          </button>
+
+          <button onclick="switchView('jogos')" class="text-left bg-space-900/80 hover:bg-space-800/90 border border-slate-800 hover:border-amber-500/50 rounded-2xl p-5 transition group">
+            <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center mb-4 group-hover:scale-110 transition">
+              <i data-lucide="trophy" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-bold text-white text-base">Desafio Mundial</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Partidas entre amigos, equipes e torneios semanais com respeito e aprendizado.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Destaque de Idioma & Cultura Global -->
+      <div class="bg-gradient-to-r from-sky-950/70 to-indigo-950/70 border border-sky-500/25 rounded-2xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 shrink-0">
+            <i data-lucide="languages" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-base">Acesso Internacional & Culturas do Mundo</h3>
+            <p class="text-sm text-slate-300 mt-1 max-w-2xl">
+              Idioma detectado automaticamente: <span id="detected-lang-badge" class="font-semibold text-sky-300">Português (Brasil)</span>.
+              A meta do Universo do Saber é ampliar continuamente os idiomas (Brasil, EUA, Coreia do Sul, Rússia, África do Sul, Peru, Bolívia, Argentina e muito mais), adaptando menus, áudios, pronúncia e alfabetos.
+            </p>
+          </div>
+        </div>
+        <button onclick="testAudio()"
+          class="px-4 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-semibold whitespace-nowrap transition">
+          🔊 Ouvir pronúncia
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. MATÉRIAS ==================== -->
+    <section id="view-materias" class="view-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Matérias do Universo do Saber</h2>
+          <p class="text-slate-400 text-sm mt-1">Cada assunto é uma porta para novas descobertas. Clique em uma matéria para ver os tópicos e desafios.</p>
+        </div>
+        <span class="text-xs font-semibold text-indigo-300 bg-indigo-500/15 border border-indigo-400/30 px-3 py-1.5 rounded-full self-start sm:self-auto">
+          10 matérias previstas
+        </span>
+      </div>
+
+      <!-- Grade das 10 Matérias -->
+      <div id="subjects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <!-- Renderizado via JavaScript -->
+      </div>
+
+      <div class="bg-space-900/80 border border-orange-400/25 rounded-3xl p-6 space-y-4">
+        <h3 class="font-bold text-lg text-white flex items-center gap-2"><i data-lucide="landmark" class="w-5 h-5 text-orange-300"></i> Linha do tempo interativa</h3>
+        <div id="tl-buttons" class="flex flex-wrap gap-2"></div>
+        <div id="tl-detail" class="text-sm text-slate-300 bg-space-950/70 border border-slate-800 rounded-2xl p-4">Toque em uma data para viajar no tempo.</div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. EXPLORAR 3D ==================== -->
+    <section id="view-explorar" class="view-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Explorar 3D — Sistema Solar</h2>
+          <p class="text-slate-400 text-sm mt-1">Clique nos astros para girar, inspecionar e aprender curiosidades sobre o espaço.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="toggle-orbit-btn" onclick="toggleOrbits()" class="px-4 py-2 rounded-xl bg-space-800 hover:bg-space-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-2 transition">
+            <i data-lucide="pause" class="w-4 h-4"></i> Pausar Órbitas
+          </button>
+          <button onclick="selectBody('sol')" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold transition">
+            Focar no Sol
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        <!-- Palco do Sistema Solar Interativo -->
+        <div class="lg:col-span-2 relative min-h-[420px] sm:min-h-[480px] rounded-3xl bg-space-950 border border-indigo-500/30 overflow-hidden flex items-center justify-center p-4 shadow-2xl">
+          <!-- Legenda sutil -->
+          <div class="absolute top-4 left-4 z-20 flex items-center gap-2 text-xs text-slate-400 bg-space-900/80 border border-slate-800 px-3 py-1.5 rounded-full">
+            <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-sky-400"></i> Clique em um planeta ou no Sol
+          </div>
+
+          <!-- Sol -->
+          <button onclick="selectBody('sol')" title="Sol"
+            class="planet-btn absolute z-20 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-yellow-200 via-amber-400 to-orange-600 sun-glow border-2 border-yellow-200/80 cursor-pointer">
+          </button>
+
+          <!-- Órbita Mercúrio -->
+          <div class="orbit-ring absolute w-32 h-32 sm:w-36 sm:h-36 rounded-full border border-slate-700/60" style="animation-duration: 9s;">
+            <button onclick="selectBody('mercurio')" title="Mercúrio"
+              class="planet-btn absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-gradient-to-br from-stone-300 to-stone-500 cursor-pointer"></button>
+          </div>
+
+          <!-- Órbita Vênus -->
+          <div class="orbit-ring absolute w-48 h-48 sm:w-52 sm:h-52 rounded-full border border-slate-700/60" style="animation-duration: 14s;">
+            <button onclick="selectBody('venus')" title="Vênus"
+              class="planet-btn absolute top-1/2 -right-2.5 -translate-y-1/2 w-5 h-5 rounded-full bg-gradient-to-br from-amber-200 to-orange-400 cursor-pointer"></button>
+          </div>
+
+          <!-- Órbita Terra -->
+          <div class="orbit-ring absolute w-64 h-64 sm:w-72 sm:h-72 rounded-full border border-sky-500/30" style="animation-duration: 20s;">
+            <button onclick="selectBody('terra')" title="Terra"
+              class="planet-btn absolute -bottom-3 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-gradient-to-br from-sky-300 via-blue-500 to-emerald-500 border border-sky-200/60 cursor-pointer"></button>
+          </div>
+
+          <!-- Órbita Marte -->
+          <div class="orbit-ring absolute w-80 h-80 sm:w-[23rem] sm:h-[23rem] rounded-full border border-rose-500/25" style="animation-duration: 26s;">
+            <button onclick="selectBody('marte')" title="Marte"
+              class="planet-btn absolute top-1/2 -left-2.5 -translate-y-1/2 w-5 h-5 rounded-full bg-gradient-to-br from-orange-400 to-red-700 cursor-pointer"></button>
+          </div>
+
+          <!-- Órbita Júpiter -->
+          <div class="orbit-ring absolute w-96 h-96 sm:w-[28rem] sm:h-[28rem] rounded-full border border-amber-500/20" style="animation-duration: 38s;">
+            <button onclick="selectBody('jupiter')" title="Júpiter"
+              class="planet-btn absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-gradient-to-br from-amber-200 via-orange-300 to-amber-700 cursor-pointer"></button>
+          </div>
+        </div>
+
+        <!-- Painel de Inspeção -->
+        <div class="bg-space-900/90 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between space-y-5">
+          <div id="planet-info-panel" class="space-y-4">
+            <!-- Preenchido via JS -->
+          </div>
+
+          <!-- Curiosidades extras (Galáxias, Cometas, Buracos Negros) -->
+          <div class="pt-4 border-t border-slate-800 space-y-2.5">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Outros astros para explorar</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="selectBody('galaxia')" class="px-3 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/30 text-purple-200 text-xs font-medium transition">Galáxias</button>
+              <button onclick="selectBody('cometa')" class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-200 text-xs font-medium transition">Cometas</button>
+              <button onclick="selectBody('buraco-negro')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-medium transition">Buracos Negros</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. JOGOS & RANKING ==================== -->
+    <section id="view-jogos" class="view-section hidden space-y-6">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Jogos & Desafio Mundial do Conhecimento</h2>
+        <p class="text-slate-400 text-sm mt-1">Treine o raciocínio brincando e participe de competições com respeito e aprendizado.</p>
+      </div>
+
+      <!-- Catálogo de Jogos -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div class="bg-space-900/80 border border-slate-800 rounded-2xl p-4 text-center">
+          <div class="w-10 h-10 mx-auto rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center mb-2"><i data-lucide="search" class="w-5 h-5"></i></div>
+          <div class="font-bold text-sm text-white">Caça-palavras</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Em breve</div>
+        </div>
+        <div class="bg-space-900/80 border border-slate-800 rounded-2xl p-4 text-center">
+          <div class="w-10 h-10 mx-auto rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center mb-2"><i data-lucide="git-fork" class="w-5 h-5"></i></div>
+          <div class="font-bold text-sm text-white">Labirintos</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Em breve</div>
+        </div>
+        <div class="bg-space-900/80 border border-slate-800 rounded-2xl p-4 text-center">
+          <div class="w-10 h-10 mx-auto rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center mb-2"><i data-lucide="grid-3x3" class="w-5 h-5"></i></div>
+          <div class="font-bold text-sm text-white">Sudoku</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Em breve</div>
+        </div>
+        <div class="bg-space-900/80 border border-slate-800 rounded-2xl p-4 text-center">
+          <div class="w-10 h-10 mx-auto rounded-xl bg-pink-500/20 text-pink-300 flex items-center justify-center mb-2"><i data-lucide="puzzle" class="w-5 h-5"></i></div>
+          <div class="font-bold text-sm text-white">Quebra-cabeça</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Em breve</div>
+        </div>
+        <div class="bg-indigo-950/70 border border-indigo-400/50 rounded-2xl p-4 text-center shadow-lg shadow-indigo-500/10">
+          <div class="w-10 h-10 mx-auto rounded-xl bg-sky-500/25 text-sky-300 flex items-center justify-center mb-2"><i data-lucide="brain" class="w-5 h-5"></i></div>
+          <div class="font-bold text-sm text-white">Jogo da Memória</div>
+          <div class="text-[11px] text-emerald-300 font-semibold mt-0.5">Jogar abaixo ↓</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Mini Jogo da Memória Funcional -->
+        <div class="bg-space-900/90 border border-slate-800 rounded-3xl p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                <i data-lucide="brain" class="w-5 h-5 text-sky-400"></i> Jogo da Memória Espacial
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">Encontre os 4 pares de ciência e astronomia (+100 XP!).</p>
+            </div>
+            <button onclick="initMemoryGame()" class="px-3 py-1.5 rounded-xl bg-space-800 hover:bg-space-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+              Reiniciar
+            </button>
+          </div>
+
+          <div class="flex items-center gap-4 text-xs font-semibold text-slate-300">
+            <span>Jogadas: <strong id="memory-moves" class="text-sky-300">0</strong></span>
+            <span>Pares encontrados: <strong id="memory-matches" class="text-emerald-300">0/4</strong></span>
+          </div>
+
+          <div id="memory-grid" class="grid grid-cols-4 gap-3 pt-1">
+            <!-- Cartas geradas via JS -->
+          </div>
+        </div>
+
+        <div class="bg-space-900/90 border border-slate-800 rounded-3xl p-6 space-y-4">
+          <h3 class="font-bold text-lg text-white flex items-center gap-2"><i data-lucide="globe-2" class="w-5 h-5 text-emerald-400"></i> Quiz Mundial</h3>
+          <p class="text-xs text-slate-400">5 perguntas de várias matérias. Cada acerto vale 20 XP.</p>
+          <div id="quiz-box"><button onclick="startQuiz()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition">Começar quiz</button></div>
+        </div>
+
+        <!-- Ranking: Desafio Mundial do Conhecimento -->
+        <div class="bg-space-900/90 border border-slate-800 rounded-3xl p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                <i data-lucide="trophy" class="w-5 h-5 text-amber-400"></i> Desafio Mundial
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">Dados de demonstração · classificação com respeito e aprendizado.</p>
+            </div>
+            <div class="flex items-center gap-1 bg-space-950 p-1 rounded-xl border border-slate-800 self-start">
+              <button onclick="switchRanking('mundial')" data-rank="mundial" class="rank-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">Mundial</button>
+              <button onclick="switchRanking('nacional')" data-rank="nacional" class="rank-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Nacional</button>
+              <button onclick="switchRanking('turma')" data-rank="turma" class="rank-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Turma/Amigos</button>
+            </div>
+          </div>
+
+          <div id="ranking-list" class="space-y-2.5">
+            <!-- Lista gerada via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. TUTOR IA ==================== -->
+    <section id="view-tutor" class="view-section hidden">
+      <div class="max-w-4xl mx-auto bg-space-900/90 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl flex flex-col h-[70vh] min-h-[480px]">
+        <!-- Cabeçalho do Chat -->
+        <div class="p-4 sm:p-5 bg-space-800/80 border-b border-slate-700/70 flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg">
+            <i data-lucide="bot" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-white text-base">Tutor Inteligente — Universo do Saber</h2>
+            <div class="text-xs text-emerald-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Protótipo · respostas simuladas
+            </div>
+          </div>
+        </div>
+
+        <!-- Mensagens -->
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0">
+              <i data-lucide="bot" class="w-4 h-4"></i>
+            </div>
+            <div class="bg-space-800 border border-slate-700 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-slate-200 max-w-xl leading-relaxed">
+              Olá! Eu sou o <strong>Tutor Inteligente</strong> do Universo do Saber. Pode perguntar sobre matemática, astronomia, história, ciências ou qualquer matéria. Como posso ajudar você hoje?
+            </div>
+          </div>
+        </div>
+
+        <!-- Perguntas Rápidas -->
+        <div class="px-4 sm:px-6 pb-3 flex items-center gap-2 overflow-x-auto">
+          <button onclick="sendQuickQuestion('Se a Terra é um planeta, o que o Sol é?')" class="px-3 py-1.5 rounded-full bg-space-800 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-400/50 text-xs text-slate-300 whitespace-nowrap transition">
+            O que o Sol é?
+          </button>
+          <button onclick="sendQuickQuestion('Quanto é 3 caixas com 4 estrelas em cada uma?')" class="px-3 py-1.5 rounded-full bg-space-800 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-400/50 text-xs text-slate-300 whitespace-nowrap transition">
+            Desafio das estrelas (3x4)
+          </button>
+          <button onclick="sendQuickQuestion('Como funciona a matéria de História no app?')" class="px-3 py-1.5 rounded-full bg-space-800 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-400/50 text-xs text-slate-300 whitespace-nowrap transition">
+            Como é História?
+          </button>
+          <button onclick="sendQuickQuestion('Quais idiomas o aplicativo vai ter?')" class="px-3 py-1.5 rounded-full bg-space-800 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-400/50 text-xs text-slate-300 whitespace-nowrap transition">
+            Idiomas do app
+          </button>
+        </div>
+
+        <!-- Campo de Entrada -->
+        <form onsubmit="handleChatSubmit(event)" class="p-4 bg-space-950/80 border-t border-slate-800 flex items-center gap-2.5">
+          <input id="chat-input" type="text" placeholder="Digite sua dúvida aqui..."
+            class="flex-1 bg-space-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button type="submit" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm flex items-center gap-2 transition">
+            <i data-lucide="send" class="w-4 h-4"></i> <span class="hidden sm:inline">Enviar</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal de Detalhes da Matéria -->
+  <div id="subject-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="bg-space-900 border border-indigo-400/30 rounded-3xl max-w-xl w-full max-h-[88vh] overflow-y-auto p-6 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div id="modal-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center"></div>
+          <div>
+            <h3 id="modal-title" class="text-xl font-extrabold text-white"></h3>
+            <p id="modal-subtitle" class="text-xs text-slate-400 mt-0.5"></p>
+          </div>
+        </div>
+        <button onclick="closeSubjectModal()" class="p-2 rounded-xl bg-space-800 hover:bg-space-700 text-slate-300 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p id="modal-description" class="text-sm text-slate-300 leading-relaxed"></p>
+
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-indigo-300 mb-2.5">Tópicos previstos</div>
+        <ul id="modal-topics" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></ul>
+      </div>
+
+      <!-- Nota especial (se houver) -->
+      <div id="modal-note-box" class="hidden p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-400/25 text-xs text-indigo-200 leading-relaxed"></div>
+
+      <!-- Desafio rápido interativo (Astronomia e Matemática) -->
+      <div id="modal-challenge-box" class="hidden p-4 rounded-2xl bg-space-950 border border-amber-400/30 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Rodapé -->
+  <footer class="border-t border-slate-800/80 py-5 px-4 text-center text-xs text-slate-400">
+    <p>Protótipo educativo baseado na apresentação de <strong class="text-slate-200">Abner Wesley</strong> (2º ano B · Escola Esperança da Manhã).</p>
+    <p class="mt-1 text-indigo-300 font-medium">“Primeiro imaginamos, depois confiamos, aprendemos e melhoramos. O conhecimento não tem limites.”</p>
+  </footer>
+
+  <!-- Lógica JavaScript -->
+  <script>
+    // Estado do usuário
+    const state = {
+      xp: 0,
+      level: 1,
+      medals: 0,
+      certs: 0,
+      earned: new Set(),
+      seen: new Set(),
+      missions: {},
+      orbitsPaused: false,
+      completedChallenges: new Set()
+    };
+
+    const levelTitles = ['Explorador Iniciante','Explorador Júnior','Navegador Estelar','Cientista Curioso','Mestre do Saber','Guardião do Universo'];
+    function award(id, label) {
+      if (state.earned.has(id)) return;
+      state.earned.add(id); state.medals++;
+      showToast('🏅 Nova medalha: ' + label, 'success');
+      refreshStats();
+    }
+    function refreshStats() {
+      const certs = Math.floor(state.level / 3);
+      if (certs > state.certs) showToast('🎓 Novo certificado conquistado!', 'success');
+      state.certs = certs;
+      const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      set('top-xp', state.xp); set('dash-xp', state.xp.toLocaleString('pt-BR'));
+      set('top-level', state.level); set('dash-level', state.level);
+      set('top-medals', state.medals); set('dash-medals', state.medals);
+      set('top-certs', state.certs); set('dash-certs', state.certs);
+      set('dash-title', levelTitles[Math.min(state.level - 1, levelTitles.length - 1)]);
+      const bar = document.getElementById('xp-bar'); if (bar) bar.style.width = ((state.xp % 250) / 250 * 100) + '%';
+      if (window.currentRank) switchRanking(window.currentRank);
+      saveProfile();
+    }
+    function addXP(amount, reason) {
+      const old = state.level;
+      state.xp += amount;
+      state.level = 1 + Math.floor(state.xp / 250);
+      showToast(`+${amount} XP! ${reason}` + (state.level > old ? ` · Nível ${state.level}!` : ''), 'success');
+      refreshStats();
+    }
+
+    // Toast customizado (sem alert)
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-emerald-950/95 border-emerald-400/50 text-emerald-100'
+        : 'bg-sky-950/95 border-sky-400/50 text-sky-100';
+      el.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold flex items-center gap-2 backdrop-blur-md transition-all duration-300 ${colors}`;
+      el.innerHTML = `<span>${type === 'success' ? '✨' : '🌍'}</span><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // Traduções demonstrativas do seletor de idiomas
+    const i18n = {
+      pt: {
+        name: 'Português (Brasil)',
+        subtitle: 'Uma escola no celular',
+        nav_home: 'Início', nav_subjects: 'Matérias', nav_explore: 'Explorar 3D', nav_games: 'Jogos & Ranking', nav_tutor: 'Tutor IA',
+        hero_slogan: 'O conhecimento não tem limites.',
+        hero_desc: 'Uma escola no celular feita para crianças, adolescentes, adultos e estudantes universitários. Aprenda com aulas curtas, tutor com IA, exploração em 3D e desafios mundiais para formar bons estudantes e bons cidadãos.'
+      },
+      en: {
+        name: 'English (United States)',
+        subtitle: 'A school in your pocket',
+        nav_home: 'Home', nav_subjects: 'Subjects', nav_explore: '3D Explore', nav_games: 'Games & Rank', nav_tutor: 'AI Tutor',
+        hero_slogan: 'Knowledge has no limits.',
+        hero_desc: 'A school on your phone made for children, teens, adults, and university students. Learn with short lessons, AI tutoring, 3D exploration, and global challenges.'
+      },
+      ko: {
+        name: '한국어 (Coreia do Sul)',
+        subtitle: '휴대폰 속의 학교',
+        nav_home: '홈', nav_subjects: '과목', nav_explore: '3D 탐험', nav_games: '게임 & 랭킹', nav_tutor: 'AI 튜터',
+        hero_slogan: '지식에는 한계가 없습니다.',
+        hero_desc: '어린이, 청소년, 성인 및 대학생을 위한 모바일 학습 앱. 짧은 강의, AI 튜터, 3D 우주 탐험 및 글로벌 챌린지를 경험하세요.'
+      },
+      ru: {
+        name: 'Русский (Rússia)',
+        subtitle: 'Школа в телефоне',
+        nav_home: 'Главная', nav_subjects: 'Предметы', nav_explore: '3D Космос', nav_games: 'Игры и рейтинг', nav_tutor: 'ИИ-репетитор',
+        hero_slogan: 'Знания не имеют границ.',
+        hero_desc: 'Школа в телефоне для детей, подростков, взрослых и студентов. Короткие уроки, ИИ-помощник, 3D-исследования и мировые турниры.'
+      },
+      es: {
+        name: 'Español (América Latina)',
+        subtitle: 'Una escuela en el celular',
+        nav_home: 'Inicio', nav_subjects: 'Materias', nav_explore: 'Explorar 3D', nav_games: 'Juegos y Ranking', nav_tutor: 'Tutor IA',
+        hero_slogan: 'El conocimiento no tiene límites.',
+        hero_desc: 'Una escuela en el celular para niños, jóvenes, adultos y universitarios. Aprende con clases cortas, tutor con IA y exploración 3D.'
+      },
+      fr: { name: 'Français', subtitle: 'Une école dans votre téléphone', nav_home: 'Accueil', nav_subjects: 'Matières', nav_explore: 'Explorer en 3D', nav_games: 'Jeux et classement', nav_tutor: 'Tuteur IA',
+        hero_slogan: 'La connaissance n’a pas de limites.', hero_desc: 'Une école sur votre téléphone pour les enfants, les adolescents, les adultes et les étudiants. Leçons courtes, tuteur IA, exploration 3D et défis mondiaux.' },
+      ja: { name: '日本語', subtitle: 'スマホの中の学校', nav_home: 'ホーム', nav_subjects: '教科', nav_explore: '3D探検', nav_games: 'ゲームとランキング', nav_tutor: 'AIチューター',
+        hero_slogan: '知識に限界はありません。', hero_desc: '子ども、10代、大人、大学生のためのスマホの学校。短い授業、AIチューター、3D探検、世界チャレンジで学べます。' },
+      ar: { name: 'العربية', subtitle: 'مدرسة في هاتفك', nav_home: 'الرئيسية', nav_subjects: 'المواد', nav_explore: 'استكشاف ثلاثي الأبعاد', nav_games: 'الألعاب والترتيب', nav_tutor: 'المعلم الذكي',
+        hero_slogan: 'المعرفة بلا حدود.', hero_desc: 'مدرسة في هاتفك للأطفال والمراهقين والكبار وطلاب الجامعة. دروس قصيرة ومعلم بالذكاء الاصطناعي واستكشاف ثلاثي الأبعاد وتحديات عالمية.' }
+    };
+
+    // Áudio e pronúncia (voz do aparelho)
+    const hello = { pt: ['pt-BR','Olá! O conhecimento não tem limites.'], en: ['en-US','Hello! Knowledge has no limits.'], ko: ['ko-KR','안녕하세요! 지식에는 한계가 없습니다.'], ru: ['ru-RU','Здравствуйте! Знания не имеют границ.'], es: ['es-ES','¡Hola! El conocimiento no tiene límites.'], fr: ['fr-FR',"Bonjour ! La connaissance n’a pas de limites."], ja: ['ja-JP','こんにちは！知識に限界はありません。'], ar: ['ar-SA','مرحبا! المعرفة بلا حدود.'] };
+    function testAudio() {
+      const [lang, text] = hello[window.curLang || 'pt'];
+      if (!('speechSynthesis' in window)) { showToast('Seu aparelho não oferece voz neste navegador.', 'info'); return; }
+      const u = new SpeechSynthesisUtterance(text); u.lang = lang;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      showToast('🔊 ' + text, 'info');
+    }
+    function initLang() {
+      const nl = (navigator.language || 'pt').slice(0, 2);
+      if (i18n[nl] && nl !== 'pt') { document.getElementById('language-selector').value = nl; changeLanguage(nl, true); }
+    }
+
+    function changeLanguage(lang, silent) {
+      window.curLang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      const dict = i18n[lang] || i18n.pt;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById('detected-lang-badge').textContent = dict.name;
+      if (!silent) showToast(`Interface adaptada para: ${dict.name}`, 'info');
+    }
+
+    // Navegação entre abas
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`view-${viewId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.getAttribute('data-nav') === viewId;
+        btn.className = active
+          ? 'nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
+          : 'nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:bg-space-800 hover:text-white';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Dados das 10 matérias
+    const subjects = [
+      {
+        id: 'astronomia', name: 'Astronomia', icon: 'orbit', color: 'sky',
+        short: 'Planetas, estrelas e galáxias',
+        desc: 'Explore o espaço como se estivesse viajando nele. Observe modelos 3D, compare tamanhos e conheça missões espaciais.',
+        topics: ['Sol e Sistema Solar', 'Planetas e suas luas', 'Estrelas e galáxias', 'Cometas e buracos negros', 'Modelos em 3D e desafios'],
+        challenge: {
+          id: 'astro-q1',
+          question: 'Desafio rápido: Se a Terra é um planeta, o que o Sol é?',
+          options: ['Um cometa', 'Uma estrela', 'Uma lua', 'Um asteroide'],
+          answer: 'Uma estrela',
+          feedback: 'Correto! O Sol é uma estrela que ilumina e aquece todo o Sistema Solar.'
+        }
+      },
+      {
+        id: 'matematica', name: 'Matemática', icon: 'calculator', color: 'amber',
+        short: 'Números, contas e lógica',
+        desc: 'Aprenda brincando com contas, enigmas e jogos para treinar o raciocínio e se preparar para a escola, Enem e faculdade.',
+        topics: ['Adição, subtração, multiplicação e divisão', 'Formas e medidas', 'Frações e problemas', 'Sequências e desafios de lógica'],
+        challenge: {
+          id: 'math-q1',
+          question: 'Desafio rápido: Se você tem três caixas com quatro estrelas em cada uma, quantas estrelas estão ao todo?',
+          options: ['7 estrelas', '10 estrelas', '12 estrelas', '16 estrelas'],
+          answer: '12 estrelas',
+          feedback: 'Isso mesmo! 3 × 4 = 12 estrelas.'
+        }
+      },
+      {
+        id: 'historia', name: 'História', icon: 'landmark', color: 'orange',
+        short: 'Povos, invenções e acontecimentos',
+        desc: 'Conheça grandes civilizações, linhas do tempo interativas e acontecimentos que marcaram a humanidade.',
+        topics: ['Egito Antigo e suas pirâmides', 'Grécia e Roma', 'Grandes invenções', 'Impérios (Brasil, Rússia, etc.)', 'Linhas do tempo interativas'],
+        note: 'Observação do projeto: o conteúdo de História não inclui evolução e apresenta perspectivas religiosas, especialmente cristãs (catolicismo e demais igrejas).'
+      },
+      {
+        id: 'geografia', name: 'Geografia', icon: 'globe-2', color: 'emerald',
+        short: 'Países, mapas e oceanos',
+        desc: 'Descubra lugares do planeta, capitais, bandeiras e conheça a cultura de diferentes países como Brasil, Peru, Bolívia e Argentina.',
+        topics: ['Continentes e oceanos', 'Países e capitais', 'Montanhas e rios', 'Bandeiras e culturas', 'Mapas para explorar']
+      },
+      {
+        id: 'ciencias', name: 'Ciências', icon: 'flask-conical', color: 'cyan',
+        short: 'Água, ar, energia e experiências',
+        desc: 'Investigue como a natureza funciona por meio de fenômenos, energia e experiências seguras para fazer e aprender.',
+        topics: ['Água, ar e energia', 'Luz, som e movimento', 'Experiências seguras', 'Vulcões e climas'],
+        note: 'O projeto destaca a criação do mundo e do corpo humano sob perspectiva cristã.'
+      },
+      {
+        id: 'biologia', name: 'Biologia', icon: 'leaf', color: 'green',
+        short: 'Animais, corpo humano e natureza',
+        desc: 'Entenda os seres vivos, as células, o funcionamento do corpo humano e o equilíbrio dos ecossistemas.',
+        topics: ['Animais e plantas', 'Células e micro-organismos', 'Corpo humano', 'Cadeias alimentares e ecossistemas']
+      },
+      {
+        id: 'portugues', name: 'Português', icon: 'book-a', color: 'rose',
+        short: 'Leitura, escrita e palavras',
+        desc: 'Desenvolva interpretação de texto, vocabulário e comunicação clara para os estudos e para a vida.',
+        topics: ['Leitura e interpretação', 'Escrita e redação', 'Gramática simplificada', 'Vocabulário e palavras']
+      },
+      {
+        id: 'idiomas', name: 'Idiomas', icon: 'languages', color: 'indigo',
+        short: 'Línguas de diferentes países',
+        desc: 'Aprenda idiomas do mundo inteiro, com destaque para o inglês, além de áudio, pronúncia e diferentes alfabetos.',
+        topics: ['Inglês essencial', 'Espanhol, Coreano, Russo e mais', 'Áudio e pronúncia', 'Expressões culturais']
+      },
+      {
+        id: 'tecnologia', name: 'Tecnologia', icon: 'cpu', color: 'purple',
+        short: 'Inovação, lógica e futuro digital',
+        desc: 'Conheça como funcionam aplicativos, computadores, inteligência artificial e o uso responsável da tecnologia.',
+        topics: ['Como funcionam aplicativos', 'Noções de programação e lógica', 'Inteligência artificial no estudo', 'Segurança digital']
+      },
+      {
+        id: 'teologia', name: 'Teologia', icon: 'heart-handshake', color: 'yellow',
+        short: 'Valores, fé e cidadania',
+        desc: 'Reflexões sobre valores cristãos, respeito, ética e a formação de bons cidadãos.',
+        topics: ['Perspectivas cristãs', 'Histórias e ensinamentos', 'Respeito entre diferentes igrejas', 'Ética e cidadania']
+      }
+    ];
+
+    const colorMap = {
+      sky: 'bg-sky-500/20 text-sky-300 border-sky-400/30',
+      amber: 'bg-amber-500/20 text-amber-300 border-amber-400/30',
+      orange: 'bg-orange-500/20 text-orange-300 border-orange-400/30',
+      emerald: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
+      cyan: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/30',
+      green: 'bg-green-500/20 text-green-300 border-green-400/30',
+      rose: 'bg-rose-500/20 text-rose-300 border-rose-400/30',
+      indigo: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/30',
+      purple: 'bg-purple-500/20 text-purple-300 border-purple-400/30',
+      yellow: 'bg-yellow-500/20 text-yellow-300 border-yellow-400/30'
+    };
+
+    function renderSubjects() {
+      const grid = document.getElementById('subjects-grid');
+      grid.innerHTML = subjects.map(sub => `
+        <button onclick="openSubjectModal('${sub.id}')"
+          class="text-left bg-space-900/85 hover:bg-space-800/90 border border-slate-800 hover:border-indigo-400/50 rounded-2xl p-5 transition group flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl border ${colorMap[sub.color]} flex items-center justify-center mb-3.5 group-hover:scale-110 transition">
+              <i data-lucide="${sub.icon}" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-white text-base">${sub.name}</h3>
+            <p class="text-xs text-slate-400 mt-1">${sub.short}</p>
+          </div>
+          <div class="mt-4 flex items-center justify-between text-[11px] font-semibold">
+            <span class="text-indigo-300">${sub.challenge ? '⚡ Inclui desafio rápido' : 'Ver tópicos'}</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500 group-hover:text-white group-hover:translate-x-0.5 transition"></i>
+          </div>
+        </button>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function openSubjectModal(id) {
+      const sub = subjects.find(s => s.id === id);
+      if (!sub) return;
+      const modal = document.getElementById('subject-modal');
+      document.getElementById('modal-icon').className = `w-12 h-12 rounded-2xl border ${colorMap[sub.color]} flex items-center justify-center`;
+      document.getElementById('modal-icon').innerHTML = `<i data-lucide="${sub.icon}" class="w-6 h-6"></i>`;
+      document.getElementById('modal-title').textContent = sub.name;
+      document.getElementById('modal-subtitle').textContent = sub.short;
+      document.getElementById('modal-description').textContent = sub.desc;
+
+      document.getElementById('modal-topics').innerHTML = sub.topics.map(t => `
+        <li class="flex items-center gap-2 bg-space-950/70 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i> ${t}
+        </li>
+      `).join('');
+
+      const noteBox = document.getElementById('modal-note-box');
+      if (sub.note) {
+        noteBox.classList.remove('hidden');
+        noteBox.textContent = sub.note;
+      } else {
+        noteBox.classList.add('hidden');
+      }
+
+      const challengeBox = document.getElementById('modal-challenge-box');
+      if (sub.challenge) {
+        challengeBox.classList.remove('hidden');
+        challengeBox.innerHTML = `
+          <div class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> Desafio Interativo
+          </div>
+          <p class="text-sm font-semibold text-white">${sub.challenge.question}</p>
+          <div class="grid grid-cols-2 gap-2">
+            ${sub.challenge.options.map(opt => `
+              <button onclick="answerChallenge('${sub.challenge.id}', '${opt}', '${sub.challenge.answer}', '${sub.challenge.feedback}')"
+                class="px-3 py-2 rounded-xl bg-space-800 hover:bg-indigo-600/40 border border-slate-700 hover:border-indigo-400 text-xs font-semibold text-slate-100 transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="challenge-feedback-${sub.challenge.id}" class="text-xs font-medium hidden"></div>
+        `;
+      } else {
+        challengeBox.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeSubjectModal() {
+      const modal = document.getElementById('subject-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function answerChallenge(challengeId, selected, correct, feedback) {
+      const fb = document.getElementById(`challenge-feedback-${challengeId}`);
+      fb.classList.remove('hidden');
+      if (selected === correct) {
+        fb.className = 'text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-400/30 rounded-xl p-2.5';
+        fb.textContent = `✅ ${feedback}`;
+        if (!state.completedChallenges.has(challengeId)) {
+          state.completedChallenges.add(challengeId);
+          addXP(50, 'Desafio respondido corretamente!');
+          award('first-challenge', 'Primeira Descoberta');
+          mission('challenge');
+        }
+      } else {
+        fb.className = 'text-xs font-semibold text-rose-300 bg-rose-500/10 border border-rose-400/30 rounded-xl p-2.5';
+        fb.textContent = '❌ Quase lá! Tente outra opção.';
+      }
+    }
+
+    // Explorador 3D (Sistema Solar)
+    const celestialBodies = {
+      sol: { name: 'Sol', type: 'Estrela', color: 'from-yellow-200 via-amber-400 to-orange-600', size: '1.392.700 km de diâmetro', fact: 'O Sol é a estrela central do nosso Sistema Solar. É ele quem fornece luz e calor para a Terra.' },
+      mercurio: { name: 'Mercúrio', type: 'Planeta Rochoso', color: 'from-stone-300 to-stone-500', size: '4.879 km de diâmetro', fact: 'É o planeta mais próximo do Sol e também o menor do Sistema Solar.' },
+      venus: { name: 'Vênus', type: 'Planeta Rochoso', color: 'from-amber-200 to-orange-400', size: '12.104 km de diâmetro', fact: 'É o planeta mais quente do Sistema Solar por causa da sua atmosfera muito densa.' },
+      terra: { name: 'Terra', type: 'Planeta Rochoso', color: 'from-sky-300 via-blue-500 to-emerald-500', size: '12.742 km de diâmetro', fact: 'Nosso lar! Possui água líquida, atmosfera respirável e grande diversidade de vida.' },
+      marte: { name: 'Marte', type: 'Planeta Rochoso', color: 'from-orange-400 to-red-700', size: '6.779 km de diâmetro', fact: 'Conhecido como o Planeta Vermelho devido ao óxido de ferro em seu solo.' },
+      jupiter: { name: 'Júpiter', type: 'Gigante Gasoso', color: 'from-amber-200 via-orange-300 to-amber-700', size: '139.820 km de diâmetro', fact: 'É o maior planeta do Sistema Solar — mais de 1.300 Terras caberiam dentro dele.' },
+      galaxia: { name: 'Galáxias', type: 'Conjunto de estrelas', color: 'from-purple-400 via-indigo-500 to-sky-400', size: 'Bilhões de estrelas', fact: 'A nossa galáxia se chama Via Láctea e abriga o Sistema Solar.' },
+      cometa: { name: 'Cometas', type: 'Corpo celeste', color: 'from-cyan-200 to-sky-600', size: 'Variável', fact: 'Feitos de gelo e poeira, formam uma cauda brilhante quando passam perto do Sol.' },
+      'buraco-negro': { name: 'Buracos Negros', type: 'Fenômeno espacial', color: 'from-slate-800 via-black to-purple-900', size: 'Gravidade extrema', fact: 'Regiões do espaço onde a gravidade é tão forte que nem a luz consegue escapar.' }
+    };
+
+    function selectBody(key) {
+      const b = celestialBodies[key];
+      if (!b) return;
+      state.seen.add(key); if (state.seen.size >= 5) award('explorer', 'Explorador do Espaço');
+      if (state.seen.size >= 3) mission('explore');
+      const D = { sol: 1392700, mercurio: 4879, venus: 12104, terra: 12742, marte: 6779, jupiter: 139820 }, km = D[key];
+      const cmp = km ? `<div class="space-y-1.5"><div class="text-xs text-slate-300">Comparando: <strong class="text-white">${(km / 12742).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}×</strong> o tamanho da Terra</div><div class="h-2 rounded-full bg-slate-800"><div class="h-full rounded-full bg-sky-400" style="width:${Math.max(3, Math.sqrt(km / 1392700) * 100)}%"></div></div><div class="text-[10px] text-slate-500">Barra em escala reduzida, comparada ao Sol.</div></div>` : '';
+      document.getElementById('planet-info-panel').innerHTML = `
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-full bg-gradient-to-br ${b.color} shadow-lg border border-white/20 shrink-0"></div>
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-300">${b.type}</span>
+            <h3 class="text-2xl font-extrabold text-white">${b.name}</h3>
+          </div>
+        </div>
+        <div class="bg-space-950/70 border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-300">
+          <strong class="text-slate-100">Tamanho / Escala:</strong> ${b.size}
+        </div>
+        <p class="text-sm text-slate-200 leading-relaxed">${b.fact}</p>
+        ${cmp}
+      `;
+    }
+
+    function toggleOrbits() {
+      state.orbitsPaused = !state.orbitsPaused;
+      document.querySelectorAll('.orbit-ring').forEach(el => {
+        el.classList.toggle('orbit-paused', state.orbitsPaused);
+      });
+      const btn = document.getElementById('toggle-orbit-btn');
+      btn.innerHTML = state.orbitsPaused
+        ? '<i data-lucide="play" class="w-4 h-4"></i> Retomar Órbitas'
+        : '<i data-lucide="pause" class="w-4 h-4"></i> Pausar Órbitas';
+      lucide.createIcons();
+    }
+
+    // Login, perfil e progresso salvo (só neste aparelho)
+    const KEY = 'uds-profile-v1';
+    let profile = null, selAge = 'crianca';
+    function store(op, v) {
+      try {
+        if (op === 'get') return JSON.parse(localStorage.getItem(KEY));
+        if (op === 'set') localStorage.setItem(KEY, JSON.stringify(v));
+      } catch (e) { return null; }
+    }
+    function saveProfile() {
+      if (!profile) return;
+      Object.assign(profile, { xp: state.xp, earned: [...state.earned], seen: [...state.seen], missions: state.missions });
+      if (!profile.guest) store('set', profile);
+    }
+    function pickAge(a) {
+      selAge = a;
+      document.querySelectorAll('.age-btn').forEach(b => {
+        const on = b.dataset.age === a;
+        b.classList.toggle('bg-indigo-600', on); b.classList.toggle('border-indigo-400', on);
+      });
+    }
+    function initLogin() {
+      const sv = store('get');
+      pickAge(sv && sv.age ? sv.age : 'crianca');
+      if (sv) document.getElementById('login-name').value = sv.name;
+    }
+    function enter(guest) {
+      const name = guest ? 'Visitante' : document.getElementById('login-name').value.trim();
+      if (!name) { document.getElementById('login-err').textContent = 'Digite seu nome ou apelido.'; return; }
+      const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), today = day(0);
+      const saved = guest ? null : store('get');
+      profile = (saved && saved.name === name) ? saved : { name, xp: 0, earned: [], seen: [], streak: 0, last: '', missions: {}, day: today };
+      profile.age = selAge; profile.guest = guest;
+      profile.streak = profile.last === today ? profile.streak : (profile.last === day(1) ? profile.streak + 1 : 1);
+      profile.last = today;
+      if (profile.day !== today) { profile.day = today; profile.missions = {}; }
+      state.xp = profile.xp; state.level = 1 + Math.floor(state.xp / 250); state.certs = Math.floor(state.level / 3);
+      state.earned = new Set(profile.earned); state.medals = state.earned.size;
+      state.seen = new Set(profile.seen); state.missions = profile.missions;
+      const ageName = { crianca: 'Criança', adolescente: 'Adolescente', adulto: 'Adulto', universitario: 'Universitário' }[selAge];
+      document.getElementById('user-label').textContent = `${name} · 🔥${profile.streak}`;
+      document.getElementById('greeting').textContent = `Olá, ${name}! Perfil: ${ageName}. Sequência: ${profile.streak} dia(s) seguido(s).`;
+      document.getElementById('login-screen').classList.add('hidden');
+      renderMissions(); refreshStats();
+    }
+    function logout() { saveProfile(); location.reload(); }
+
+    // Missões diárias
+    const missionDefs = { challenge: 'Acertar um desafio rápido em Matérias', quiz: 'Terminar o Quiz Mundial', explore: 'Explorar 3 astros no Explorar 3D' };
+    function renderMissions() {
+      document.getElementById('missions').innerHTML = Object.entries(missionDefs).map(([k, t]) =>
+        `<li class="flex items-center gap-2 text-xs ${state.missions[k] ? 'text-emerald-300 line-through' : 'text-slate-200'}"><span>${state.missions[k] ? '✅' : '⬜'}</span>${t}</li>`).join('');
+    }
+    function mission(id) {
+      if (!profile || state.missions[id]) return;
+      state.missions[id] = true;
+      addXP(30, 'Missão do dia cumprida!');
+      renderMissions();
+      if (Object.keys(state.missions).length === 3) award('daily', 'Missão do Dia');
+    }
+
+    // Linha do tempo de História
+    const timeline = [
+      ['c. 2560 a.C.', 'Pirâmide de Gizé', 'No Egito Antigo, os faraós mandaram erguer pirâmides como túmulos. A Grande Pirâmide de Gizé foi construída por volta de 2560 a.C.'],
+      ['776 a.C.', 'Jogos Olímpicos antigos', 'Na Grécia Antiga, os primeiros Jogos Olímpicos registrados aconteceram em Olímpia.'],
+      ['c. 1450', 'Prensa de Gutenberg', 'A prensa com tipos móveis ajudou a espalhar livros e conhecimento pela Europa.'],
+      ['1822', 'Independência do Brasil', 'O Brasil se tornou um país independente e passou a ser um Império.'],
+      ['1917', 'Fim do Império da Rússia', 'A Revolução de 1917 acabou com o Império Russo. Pouco depois nasceria a União Soviética.'],
+      ['1969', 'Chegada à Lua', 'A missão Apollo 11 levou os primeiros seres humanos à Lua.'],
+      ['1991', 'Fim da União Soviética', 'A União Soviética foi dissolvida e surgiram países como Rússia, Ucrânia e Cazaquistão.']
+    ];
+    const tlSeen = new Set();
+    function renderTimeline() {
+      document.getElementById('tl-buttons').innerHTML = timeline.map((t, i) =>
+        `<button onclick="showTL(${i})" class="px-3 py-1.5 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 border border-orange-400/30 text-orange-200 text-xs font-semibold transition">${t[0]}</button>`).join('');
+    }
+    function showTL(i) {
+      const t = timeline[i];
+      document.getElementById('tl-detail').innerHTML = `<strong class="text-white">${t[0]} · ${t[1]}</strong><br>${t[2]}`;
+      tlSeen.add(i);
+      if (tlSeen.size === timeline.length) { addXP(60, 'Você viajou por toda a linha do tempo!'); award('time', 'Viajante do Tempo'); }
+    }
+
+    // Mini Jogo da Memória
+    const memoryIcons = ['🚀', '🪐', '🌟', '🔭'];
+    let memoryCards = [];
+    let flipped = [];
+    let matchedCount = 0;
+    let moves = 0;
+    let lockBoard = false;
+
+    function initMemoryGame() {
+      memoryCards = [...memoryIcons, ...memoryIcons].sort(() => Math.random() - 0.5);
+      flipped = [];
+      matchedCount = 0;
+      moves = 0;
+      lockBoard = false;
+      document.getElementById('memory-moves').textContent = '0';
+      document.getElementById('memory-matches').textContent = '0/4';
+      const grid = document.getElementById('memory-grid');
+      grid.innerHTML = memoryCards.map((symbol, idx) => `
+        <button onclick="flipCard(${idx})" id="mem-card-${idx}"
+          class="memory-card aspect-square rounded-2xl bg-space-800 hover:bg-space-700 border border-slate-700 text-2xl sm:text-3xl flex items-center justify-center font-bold text-indigo-300">
+          ?
+        </button>
+      `).join('');
+    }
+
+    function flipCard(idx) {
+      if (lockBoard) return;
+      const cardEl = document.getElementById(`mem-card-${idx}`);
+      if (flipped.includes(idx) || cardEl.dataset.matched === 'true') return;
+
+      cardEl.textContent = memoryCards[idx];
+      cardEl.classList.add('bg-indigo-600/30', 'border-indigo-400');
+      flipped.push(idx);
+
+      if (flipped.length === 2) {
+        moves++;
+        document.getElementById('memory-moves').textContent = moves;
+        const [a, b] = flipped;
+        if (memoryCards[a] === memoryCards[b]) {
+          document.getElementById(`mem-card-${a}`).dataset.matched = 'true';
+          document.getElementById(`mem-card-${b}`).dataset.matched = 'true';
+          document.getElementById(`mem-card-${a}`).classList.add('bg-emerald-500/20', 'border-emerald-400');
+          document.getElementById(`mem-card-${b}`).classList.add('bg-emerald-500/20', 'border-emerald-400');
+          matchedCount++;
+          document.getElementById('memory-matches').textContent = `${matchedCount}/4`;
+          flipped = [];
+          if (matchedCount === 4) {
+            addXP(100, 'Você venceu o Jogo da Memória Espacial!');
+            award('memory', 'Mente Espacial');
+          }
+        } else {
+          lockBoard = true;
+          setTimeout(() => {
+            [a, b].forEach(i => {
+              const el = document.getElementById(`mem-card-${i}`);
+              el.textContent = '?';
+              el.classList.remove('bg-indigo-600/30', 'border-indigo-400');
+            });
+            flipped = [];
+            lockBoard = false;
+          }, 700);
+        }
+      }
+    }
+
+    const quizBank = [
+      ['Astronomia','Qual é o maior planeta do Sistema Solar?',['Marte','Júpiter','Vênus','Mercúrio'],1],
+      ['Matemática','Quanto é 7 × 6?',['42','36','48','54'],0],
+      ['Geografia','Qual é a capital do Peru?',['Quito','La Paz','Lima','Bogotá'],2],
+      ['História','Em qual rio floresceu o Egito Antigo?',['Amazonas','Tâmisa','Nilo','Danúbio'],2],
+      ['Ciências','Como se chama a água no estado sólido?',['Vapor','Gelo','Orvalho','Nuvem'],1],
+      ['Biologia','Qual órgão bombeia o sangue pelo corpo?',['Pulmão','Fígado','Rim','Coração'],3],
+      ['Português','Qual é o plural de “cidadão”?',['Cidadões','Cidadães','Cidadãos','Cidadans'],2],
+      ['Idiomas','Como se diz “Hello” em português?',['Adeus','Olá','Obrigado','Por favor'],1],
+      ['Tecnologia','O que significa a sigla IA?',['Internet Ativa','Imagem Animada','Inteligência Artificial','Interface Aberta'],2],
+      ['Geografia','Qual é o maior oceano do planeta?',['Atlântico','Índico','Ártico','Pacífico'],3],
+      ['Matemática','Qual é a metade de 18?',['8','9','6','12'],1],
+      ['Astronomia','Como se chama a galáxia onde fica o Sistema Solar?',['Andrômeda','Via Láctea','Órion','Cometa'],1]
+    ];
+    let quiz = null;
+    function startQuiz() { quiz = { pool: [...quizBank].sort(() => Math.random() - 0.5).slice(0, 5), i: 0, score: 0 }; renderQuiz(); }
+    function renderQuiz() {
+      const box = document.getElementById('quiz-box');
+      if (quiz.i >= quiz.pool.length) {
+        const sc = quiz.score;
+        box.innerHTML = `<p class="text-sm font-bold text-white mb-3">Você acertou ${sc} de ${quiz.pool.length}! ${sc >= 4 ? '🌟' : '👏'}</p><button onclick="startQuiz()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition">Jogar de novo</button>`;
+        if (sc > 0) addXP(sc * 20, 'Quiz Mundial concluído!');
+        if (sc >= 4) award('quiz', 'Sabichão do Mundo');
+        mission('quiz');
+        return;
+      }
+      const [sub, q, opts] = quiz.pool[quiz.i];
+      box.innerHTML = `<div class="text-[11px] font-semibold text-emerald-300 mb-1">${sub} · ${quiz.i + 1}/${quiz.pool.length}</div><p class="text-sm font-semibold text-white mb-3">${q}</p><div class="grid grid-cols-2 gap-2">${opts.map((o, k) => `<button data-k="${k}" onclick="answerQuiz(${k})" class="px-3 py-2 rounded-xl bg-space-800 hover:bg-indigo-600/40 border border-slate-700 text-xs font-semibold text-slate-100 transition">${o}</button>`).join('')}</div>`;
+    }
+    function answerQuiz(k) {
+      const it = quiz.pool[quiz.i];
+      if (k === it[3]) quiz.score++;
+      document.querySelectorAll('#quiz-box [data-k]').forEach(b => {
+        b.disabled = true;
+        const j = +b.dataset.k;
+        if (j === it[3]) b.classList.add('bg-emerald-600/40', 'border-emerald-400');
+        else if (j === k) b.classList.add('bg-rose-600/40', 'border-rose-400');
+      });
+      setTimeout(() => { quiz.i++; renderQuiz(); }, 900);
+    }
+
+    // Ranking: Desafio Mundial do Conhecimento
+    const rankingData = {
+      mundial: [
+        { pos: 1, name: 'Min-jun Park', region: 'Coreia do Sul', xp: 2480, badge: '🥇' },
+        { pos: 2, name: 'Abner Wesley', region: 'Brasil', xp: 2310, badge: '🥈' },
+        { pos: 3, name: 'Lucas Silva', region: 'Estados Unidos', xp: 2190, badge: '🥉' },
+        { pos: 4, name: 'Elena Ivanova', region: 'Rússia', xp: 1980, badge: '4º' },
+        { pos: 5, name: 'Thabo Mbeki', region: 'África do Sul', xp: 1840, badge: '5º' }
+      ],
+      nacional: [
+        { pos: 1, name: 'Abner Wesley', region: 'Pernambuco', xp: 2310, badge: '🥇' },
+        { pos: 2, name: 'Mariana Costa', region: 'São Paulo', xp: 2050, badge: '🥈' },
+        { pos: 3, name: 'Gabriel Souza', region: 'Bahia', xp: 1890, badge: '🥉' },
+        { pos: 4, name: 'Sofia Almeida', region: 'Paraná', xp: 1720, badge: '4º' },
+        { pos: 5, name: 'Pedro Henrique', region: 'Ceará', xp: 1640, badge: '5º' }
+      ],
+      turma: [
+        { pos: 1, name: 'Abner Wesley', region: '2º ano B', xp: 2310, badge: '🥇' },
+        { pos: 3, name: 'Beatriz Oliveira', region: '2º ano B', xp: 1180, badge: '🥉' },
+        { pos: 4, name: 'João Miguel', region: '2º ano B', xp: 1090, badge: '4º' }
+      ]
+    };
+
+    function switchRanking(tab) {
+      window.currentRank = tab;
+      document.querySelectorAll('.rank-tab').forEach(btn => {
+        const active = btn.getAttribute('data-rank') === tab;
+        btn.className = active
+          ? 'rank-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition'
+          : 'rank-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      });
+      const list = document.getElementById('ranking-list');
+      const me = { name: 'Você', region: 'Seu progresso', xp: state.xp };
+      const rows = [...rankingData[tab], me].sort((a, b) => b.xp - a.xp).map((r, i) => ({ ...r, pos: i + 1, badge: ['🥇','🥈','🥉'][i] || (i + 1) + 'º' }));
+      list.innerHTML = rows.map(item => `
+        <div class="flex items-center justify-between gap-3 bg-space-950/70 border border-slate-800 rounded-2xl px-4 py-3">
+          <div class="flex items-center gap-3">
+            <span class="w-7 text-center font-extrabold text-sm ${item.pos <= 3 ? 'text-amber-300' : 'text-slate-400'}">${item.badge}</span>
+            <div>
+              <div class="font-bold text-sm text-white">${item.name}</div>
+              <div class="text-[11px] text-slate-400">${item.region}</div>
+            </div>
+          </div>
+          <span class="text-xs font-bold text-sky-300 bg-sky-500/10 border border-sky-400/20 px-2.5 py-1 rounded-full">${item.xp.toLocaleString('pt-BR')} XP</span>
+        </div>
+      `).join('');
+    }
+
+    // Tutor IA simulado
+    function getTutorReply(text) {
+      const q = text.toLowerCase();
+      if (q.includes('sol') || q.includes('estrela')) {
+        return 'Excelente pergunta! O Sol é uma <strong>estrela</strong> — uma enorme esfera de gases muito quentes que ilumina e aquece a Terra e os demais planetas do Sistema Solar.';
+      }
+      if (q.includes('caixa') || q.includes('3x4') || q.includes('4 estrelas') || q.includes('12')) {
+        return 'Vamos calcular juntos! Se você tem <strong>3 caixas</strong> com <strong>4 estrelas</strong> em cada uma, basta multiplicar: <strong>3 × 4 = 12 estrelas</strong> ao todo. Muito bem!';
+      }
+      if (q.includes('história') || q.includes('historia')) {
+        return 'Na matéria de História, vamos explorar Egito Antigo, Grécia, Roma, grandes invenções e impérios. Seguindo a proposta do projeto, o conteúdo não inclui evolução e apresenta perspectivas cristãs.';
+      }
+      if (q.includes('idioma') || q.includes('língua') || q.includes('lingua')) {
+        return 'O Universo do Saber quer alcançar o mundo todo! Não há limite de oito idiomas: a ideia é detectar o idioma do aparelho, traduzir menus, oferecer áudio e pronúncia e ampliar continuamente as línguas disponíveis.';
+      }
+      if (q.includes('júpiter') || q.includes('jupiter') || q.includes('maior planeta')) return '<strong>Júpiter</strong> é o maior planeta do Sistema Solar: mais de 1.300 Terras caberiam dentro dele. Veja na aba Explorar 3D!';
+      if (q.includes('egito') || q.includes('pirâmide') || q.includes('piramide')) return 'As pirâmides do Egito Antigo foram construídas há milhares de anos, perto do <strong>rio Nilo</strong>. Na aba Matérias > História você encontra mais.';
+      if (q.includes('peru') || q.includes('bolívia') || q.includes('bolivia') || q.includes('argentina')) return 'Peru, Bolívia e Argentina estão na América do Sul e entram no módulo de Geografia e Culturas. Capital do Peru: <strong>Lima</strong>. Capital da Argentina: <strong>Buenos Aires</strong>.';
+      if (q.includes('quem criou') || q.includes('deus')) return 'Na visão cristã adotada pelo projeto, Deus criou o mundo e o corpo humano. É uma perspectiva de fé; em Ciências e Biologia você também vê o que a ciência estuda sobre o corpo humano.';
+      if (q.includes('enem') || q.includes('faculdade')) return 'O caminho é: ensino fundamental, ensino médio, Enem e depois a faculdade. O Universo do Saber quer ajudar em cada etapa com aulas curtas e desafios.';
+      return 'Ótima curiosidade! Continue explorando as matérias e os jogos do Universo do Saber. Lembre-se: <em>“O conhecimento não tem limites!”</em>';
+    }
+
+    function appendChatMessage(text, isUser) {
+      const container = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = isUser ? 'flex items-start justify-end gap-3' : 'flex items-start gap-3';
+      div.innerHTML = isUser
+        ? `<div class="bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-4 py-3 text-sm max-w-xl leading-relaxed">${text}</div>`
+        : `<div class="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0"><i data-lucide="bot" class="w-4 h-4"></i></div>
+           <div class="bg-space-800 border border-slate-700 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-slate-200 max-w-xl leading-relaxed">${text}</div>`;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+      lucide.createIcons();
+    }
+
+    function sendQuickQuestion(q) {
+      appendChatMessage(q, true);
+      setTimeout(() => appendChatMessage(getTutorReply(q), false), 450);
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      appendChatMessage(text, true);
+      setTimeout(() => appendChatMessage(getTutorReply(text), false), 450);
+    }
+
+    // Inicialização
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSubjects();
+      selectBody('terra');
+      initMemoryGame();
+      switchRanking('mundial');
+      refreshStats();
+      initLang();
+      initLogin();
+      renderTimeline();
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSubjectModal(); });
+      document.getElementById('subject-modal').addEventListener('click', e => { if (e.target.id === 'subject-modal') closeSubjectModal(); });
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
