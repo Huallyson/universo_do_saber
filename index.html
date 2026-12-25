@@ -104,6 +104,10 @@
     }
     .memory-card:active { transform: scale(0.95); }
   </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6366f1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body class="text-slate-100 min-h-screen stars-bg flex flex-col">
 
@@ -1680,5 +1684,6 @@ main{padding-bottom:100px!important}
 #toast-container{left:12px;right:12px}
 }
 </style>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(console.log));</script>
 </body>
 </html>
